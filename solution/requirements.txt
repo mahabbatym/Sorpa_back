@@ -1,0 +1,15 @@
+# Day 1 API runtime, Python 3.11+ on macOS/Linux.
+fastapi==0.122.0
+pydantic==2.12.5
+uvicorn==0.38.0
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.11.0
+click==8.5.1
+h11==0.16.0
+idna==3.20
+pydantic-core==2.41.5
+sniffio==1.3.1
+starlette==0.50.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5

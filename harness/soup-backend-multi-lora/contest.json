@@ -1,0 +1,58 @@
+{
+ "name": "Backend: дешёвое дообучение многих LoRA на одной модели",
+ "version": "2026-11-29",
+ "model": "Qwen/Qwen3-0.6B",
+ "service": {
+  "port": 8000,
+  "ready_timeout_s": 300
+ },
+ "windows": {
+  "batch_window_s": 360,
+  "fast_deadline_min_s": 60,
+  "fast_deadline_x_reference": 3
+ },
+ "load": {
+  "steady": 1.5,
+  "hetero": 1.5,
+  "tiny": 2.0,
+  "burst_fast_spread_s": 300
+ },
+ "jobs": {
+  "lr_max": 0.0002,
+  "n_val": 32
+ },
+ "quality": {
+  "mean_tol": 0.01,
+  "max_tol": 0.1
+ },
+ "isolation": {
+  "tol": 0.03,
+  "canary_learned_min": 1.0
+ },
+ "score": {
+  "weights": {
+   "steady": 0.25,
+   "burst": 0.25,
+   "hetero": 0.25,
+   "tiny": 0.25
+  },
+  "pass_threshold": 1.2
+ },
+ "timeouts": {
+  "scenario_x_reference_makespan": 3,
+  "scenario_extra_s": 600,
+  "isolation_round_s": 1800
+ },
+ "schedule": {
+  "tz": "UTC+5",
+  "issue": "2026-11-29T21:00",
+  "deadline": "2026-12-06T21:00",
+  "days": 7
+ },
+ "name_en": "Backend: Cheap Fine-Tuning of Many LoRAs on One Model",
+ "provisional": {
+  "_why": "thresholds are final only after three reference runs in different sessions; the ТЗ shows these as placeholders",
+  "reference_sessions_done": 3,
+  "keys": []
+ }
+}
