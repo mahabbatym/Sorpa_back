@@ -1,11 +1,16 @@
 """Stand-side only. Run train and eval separately to free the service GPU before PEFT load."""
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import soup_ref as S
 from stand_drive import Run
 from stand_quality import judge
+from huggingface_hub import snapshot_download
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "solution"))
+from engine.model import MODEL_ID, REVISION
 
 
 def main():
@@ -19,8 +24,9 @@ def main():
     ref = json.loads((args.kit / "reference.json").read_text())
     assert ref["seed"] == S.OPEN_SEED
     plan = out / "items.json"
+    model_path = snapshot_download(MODEL_ID, revision=REVISION, local_files_only=True)
     if args.phase == "train":
-        sc = S.build_scenarios(S.load_dolly(), S.Fitter(S.MODEL), False, seed=ref["seed"])
+        sc = S.build_scenarios(S.load_dolly(), S.Fitter(model_path), False, seed=ref["seed"])
         jobs = [sc["steady"][0], sc["burst"][0], sc["tiny"][0], sc["tiny"][1]]
         seen = set()
         for job in sc["hetero"]:
@@ -39,7 +45,7 @@ def main():
     else:
         items = json.loads(plan.read_text())
         ev_path = out / "peft-eval.json"
-        S.eval_worker(0, items, S.MODEL, str(ev_path))
+        S.eval_worker(0, items, model_path, str(ev_path))
         results = json.loads(ev_path.read_text())
         per = {}
         for j in items:
