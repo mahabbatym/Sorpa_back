@@ -1,0 +1,6 @@
+-r requirements.txt
+soup-cli==0.78.0
+transformers==5.16.1
+tokenizers==0.23.3
+huggingface-hub==1.16.1
+safetensors==0.8.0
