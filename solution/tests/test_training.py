@@ -345,3 +345,22 @@ def test_runtime_loader_fp16_and_real_http_export(model, tokenizer, spec, tmp_pa
         logits = loaded(x).logits
         with loaded.disable_adapter():
             assert (logits-loaded(x).logits).abs().max() > 0
+
+
+def test_missing_target_restores_model(model, spec):
+    job = JobRequest.model_validate(spec)
+    for block in model.model.layers:
+        del block.self_attn.v_proj
+    original = dict(model.named_modules())
+    with pytest.raises(RuntimeError, match="missing requested"):
+        with attach(model, job.lora, 1):
+            pytest.fail("partial adapter was accepted")
+    assert dict(model.named_modules()) == original
+
+
+def test_tokenizer_memory_failure_propagates(monkeypatch, small_tokenizer, spec):
+    def out_of_memory(*args, **kwargs):
+        raise torch.OutOfMemoryError()
+    monkeypatch.setattr(data, "build_assistant_only_labels", out_of_memory)
+    with pytest.raises(torch.OutOfMemoryError):
+        data.encode(spec["examples"][0], small_tokenizer, 128)

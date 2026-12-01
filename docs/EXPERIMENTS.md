@@ -23,3 +23,9 @@
 Ресми brief негізгі сценарийлерде 32–320 мысал көрсетеді. README-дегі quick генераторы 8–16 мысал жасайды, сондықтан API ең кіші мәнді 8 деп сақтайды. Эталонның өзі қолданатын Soup нұсқасына байланысты Day 1 click pin-і 8.3.1-ге ауысты. PyTorch пен CUDA image үйлесімі, cold readiness ≤300 с, толық GPU quality, isolation және score нақты стендте өлшенеді.
 
 2026-12-01 күні бастапқы 50 тест және соңғы 74 тест өтті (50 Day 1 + 24 Day 2). Бұған қоса, бөлек localhost серверінде ресми `stand_drive.api_checks` шағын Qwen3 CPU trainer-імен өтті. Нәтижеде авторизация 404, қате job 400, ерте download 409, дайын download 200 және екі TAR мүшесі расталды. Full stand пен GPU score үшін өлшем әлі жоқ.
+
+### DAY 2 аудиті · 2026-12-01
+
+Бастапқы DAY 2 тапсырмасы, 4 күндік PDF жоспар, ресми brief, contest.json және бағалау коды тексерілді. dfd6785 көшірмесінде 50 тест, аудит алдында 74 тест, екі түзетуден кейін offline CPU режимінде 76 тест өтті. Tokenizer жад қатесін worker-ге береді. Жоқ LoRA target жартылай адаптерді тоқтатып, бастапқы модульдерді қалпына келтіреді. pip check өтті. Шағын Qwen3 FP32 мен PEFT салыстыруында forward және gradient max absolute error 0, төрт қадамнан кейін weights 1.49012e-8, loss 4.76837e-7. Бөлек localhost серверінде ресми stand_drive.api_checks өтті. Бастапқы тапсырмадағы 11 harness SHA-256 сәйкес.
+
+**DAY 2 candidate safe version. GPU_PENDING.** Тек #1 ресми екі T4 прогоны quality, isolation, API және барлық адаптердің жеткізілуін растағаннан кейін GPU readiness бағаланады. Score өлшенбеді.

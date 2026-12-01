@@ -36,8 +36,9 @@ def attach(model, lora, seed):
                 layer = BatchedLoRALinear(module, lora.r, lora.alpha, rng)
                 setattr(model.get_submodule(parent), target, layer)
                 layers[name] = layer
-        if not layers:
-            raise RuntimeError("no LoRA targets found")
+        found = {name.rsplit(".", 1)[-1] for name in layers}
+        if found != set(lora.targets):
+            raise RuntimeError("missing requested LoRA targets")
         yield layers
     finally:
         for name, layer in layers.items():

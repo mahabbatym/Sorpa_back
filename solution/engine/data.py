@@ -11,6 +11,8 @@ def encode(example, tokenizer, max_len):
     messages = format_to_messages(example, "alpaca")["messages"]
     try:
         return build_assistant_only_labels(messages, tokenizer, max_length=max_len)
+    except (MemoryError, torch.OutOfMemoryError):
+        raise
     except Exception as error:
         # Preserve the row's place in the optimizer batch, with no causal target.
         log_error("labeler", error)
