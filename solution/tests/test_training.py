@@ -23,9 +23,24 @@ from server.schemas import JobRequest, QV, ATTENTION, ALL_LINEAR
 
 
 @pytest.fixture(scope="module")
-def tokenizer():
-    local = os.environ.get("SORPA_TEST_TOKENIZER")
-    return AutoTokenizer.from_pretrained(local or MODEL_ID, revision=REVISION, trust_remote_code=False)
+def tokenizer_path():
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
+    if local := os.environ.get("SORPA_TEST_TOKENIZER"):
+        return Path(local)
+    files = ["config.json", "tokenizer.json", "tokenizer_config.json"]
+    try:
+        folder = Path(snapshot_download(MODEL_ID, revision=REVISION, local_files_only=True))
+        if all((folder / name).is_file() for name in files):
+            return folder
+    except LocalEntryNotFoundError:
+        pass
+    return Path(snapshot_download(MODEL_ID, revision=REVISION, allow_patterns=files))
+
+
+@pytest.fixture(scope="module")
+def tokenizer(tokenizer_path):
+    return AutoTokenizer.from_pretrained(tokenizer_path, local_files_only=True, trust_remote_code=False)
 
 
 @pytest.fixture
@@ -217,3 +232,116 @@ def test_overflow_replays_until_fp32():
     assert opt.step(accumulate) == 2
     assert calls == [(128, False), (16, False), (2, False), (1, True)]
     assert opt.optimizer.state[p]["step"].item() == 1
+
+
+def test_fp32_fallback_frozen_storage(model, small_tokenizer, spec):
+    from engine.loss import token_loss_sum
+    model.half()
+    reference = copy.deepcopy(model).float()
+    base = {n: (p.clone(), p.data_ptr()) for n, p in model.named_parameters()}
+    job = JobRequest.model_validate(spec)
+    row = data.encode(job.examples[0].model_dump(), small_tokenizer, 128)
+    tensors = data.collate([row], 0, torch.device("cpu"))
+    with attach(model, job.lora, 17) as a, attach(reference, job.lora, 17) as b:
+        expected = token_loss_sum(reference, *tensors)
+        actual = token_loss_sum(model, *tensors, fp32=True)
+        expected.backward()
+        actual.backward()
+        torch.testing.assert_close(expected, actual, atol=1e-5, rtol=0)
+        for key in a:
+            torch.testing.assert_close(a[key].B.grad, b[key].B.grad, atol=1e-5, rtol=0)
+    assert all(p.data_ptr() == base[n][1] and torch.equal(p, base[n][0]) and p.dtype == torch.float16
+               for n, p in model.named_parameters())
+
+
+def test_job_rng_and_optimizer_state(model, spec):
+    job = JobRequest.model_validate(spec)
+    rng = torch.get_rng_state().clone()
+    with attach(model, job.lora, job.train.seed) as layers:
+        params = [p for layer in layers.values() for p in (layer.A, layer.B)]
+        original = params[0].clone()
+        opt = JobOptimizer(params, 1e-4, False)
+        opt.step(lambda scale, fp32: 0.0)
+        assert all(opt.optimizer.state[p]["step"].item() == 1 for p in params)
+    with attach(model, job.lora, job.train.seed + 1) as layers:
+        params = [p for layer in layers.values() for p in (layer.A, layer.B)]
+        assert not torch.equal(original, params[0]) and not JobOptimizer(params, 1e-4, False).optimizer.state
+    assert torch.equal(torch.get_rng_state(), rng)
+
+
+@pytest.mark.parametrize("targets,count", [(QV, 56), (ATTENTION, 112), (ALL_LINEAR, 196)])
+def test_production_projection_shapes(tokenizer_path, targets, count):
+    from transformers import AutoConfig
+    from server.schemas import LoRA
+    config = AutoConfig.from_pretrained(tokenizer_path, local_files_only=True)
+    with torch.device("meta"):
+        model = Qwen3ForCausalLM(config)
+    with attach(model, LoRA(r=64, alpha=128, targets=sorted(targets)), 29) as layers:
+        assert len(layers) == count
+        assert all(layer.A.shape == (64, layer.base.in_features)
+                   and layer.B.shape == (layer.base.out_features, 64) for layer in layers.values())
+
+
+def test_trained_projection_forward_backward(model, spec):
+    job = JobRequest.model_validate(spec)
+    ref = get_peft_model(copy.deepcopy(model), LoraConfig(r=job.lora.r, lora_alpha=job.lora.alpha,
+                         target_modules=job.lora.targets, task_type="CAUSAL_LM")).eval()
+    with attach(model, job.lora, 8) as layers, torch.no_grad():
+        for name, layer in layers.items():
+            layer.B.uniform_(-0.1, 0.1)
+            other = ref.base_model.model.get_submodule(name)
+            other.lora_A.default.weight.copy_(layer.A)
+            other.lora_B.default.weight.copy_(layer.B)
+        with torch.enable_grad():
+            ids = torch.tensor([[4, 7, 11], [14, 0, 2]])
+            x, y = model(ids).logits, ref(ids).logits
+            x.square().mean().backward()
+            y.square().mean().backward()
+        forward_error = (x-y).abs().max().item()
+        grad_error = 0
+        for name, layer in layers.items():
+            other = ref.base_model.model.get_submodule(name)
+            for k in "AB":
+                g = getattr(layer, k).grad
+                assert g.abs().max().item() > 0
+                diff = (g - getattr(other, f"lora_{k}").default.weight.grad).abs().max().item()
+                grad_error = max(grad_error, diff)
+        print(f"Nonzero adapters: forward={forward_error:g} gradient={grad_error:g}")
+        assert max(forward_error, grad_error) <= 1e-5
+
+
+def test_runtime_loader_fp16_and_real_http_export(model, tokenizer, spec, tmp_path):
+    from fastapi.testclient import TestClient
+    from engine.model import load
+    from server.api import create_app
+    from .support import fetch, post, terminal
+    # Keep real tokenizer ids. Only width and layer count are reduced.
+    config = copy.deepcopy(model.config)
+    config.vocab_size = tokenizer.vocab_size + len(tokenizer.get_added_vocab()) + 8
+    folder = tmp_path / "resident"
+    Qwen3ForCausalLM(config).save_pretrained(folder)
+    tokenizer.save_pretrained(folder)
+    resident, tok = load(folder, torch.device("cpu"))
+    assert all(p.dtype == torch.float16 and not p.requires_grad for p in resident.parameters())
+    class CPUWorker:
+        def train(self, item, report):
+            archive = tmp_path / f"{item.id}.tar"
+            train(resident, tok, item.spec, archive, report)
+            return archive
+    spec["examples"] = spec["examples"][:8]
+    spec["train"].update(batch_size=8, epochs=1)
+    with TestClient(create_app(CPUWorker())) as client:
+        receipt = post(client, spec)
+        state = terminal(client, receipt)
+        assert state["status"] == "done" and state["done_steps"] == 1 and state["loss"] > 0
+        archive = tmp_path / "http.tar"
+        archive.write_bytes(fetch(client, receipt, "/adapter").content)
+    dest = unpack(archive, tmp_path / "via-http")
+    with tarfile.open(archive) as tar:
+        assert len(tar.getmembers()) == 2
+    loaded = PeftModel.from_pretrained(resident, dest)
+    x = torch.tensor([[7, 11, 12]])
+    with torch.no_grad():
+        logits = loaded(x).logits
+        with loaded.disable_adapter():
+            assert (logits-loaded(x).logits).abs().max() > 0

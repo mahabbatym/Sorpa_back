@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from pathlib import Path
 from typing import Protocol
 
 from engine.export import Adapter
@@ -9,9 +10,9 @@ ReportStep = Callable[[float], None]
 
 
 class Worker(Protocol):
-    def train(self, job: WorkItem, report_step: ReportStep) -> Adapter: ...
+    def train(self, job: WorkItem, report_step: ReportStep) -> Adapter | Path: ...
 
 
 class TrainingUnavailable:
     def train(self, job: WorkItem, report_step: ReportStep) -> Adapter:
-        raise NotImplementedError("GPU training worker is not installed in Day 1")
+        raise NotImplementedError("start with run.sh to initialize CUDA workers")

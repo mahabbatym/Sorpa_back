@@ -1,0 +1,161 @@
+"""Persistent GPU process and its API-side controller. Only the child imports torch."""
+import gc
+import logging
+import multiprocessing as mp
+from threading import Event, Lock
+
+from engine.diagnostics import log_error
+
+logger = logging.getLogger("sorpa")
+
+
+class RetryJob(RuntimeError):
+    def __init__(self, *, oom=False):
+        super().__init__("restart job")
+        self.oom = oom
+
+
+def warmup(model, tokenizer):
+    import torch
+    from engine.data import collate, encode
+    from engine.loss import token_loss_sum
+    from engine.lora import attach
+    from engine.optim import JobOptimizer
+    from server.schemas import LoRA
+
+    row = encode({"instruction": "Warm up", "output": "Ready"}, tokenizer, 128)
+    if not any(v != -100 for v in row["labels"][1:]):
+        raise RuntimeError("warmup has no tokens")
+    device = next(model.parameters()).device
+    tensors = collate([row], tokenizer.pad_token_id or 0, device)
+    with attach(model, LoRA(r=4, alpha=8, targets=["q_proj", "v_proj"]), 0) as layers:
+        opt = JobOptimizer((p for layer in layers.values() for p in (layer.A, layer.B)), 1e-4, True)
+        def accumulate(scale, fp32):
+            loss = token_loss_sum(model, *tensors, fp32=fp32) / sum(v != -100 for v in row["labels"][1:])
+            (loss * scale).backward()
+            return loss.item()
+        opt.step(accumulate)
+    torch.cuda.synchronize(device)
+
+
+def gpu_main(conn, gpu, model_path, root):
+    try:
+        import torch
+        from engine.model import load
+        from engine.trainer import train
+
+        logging.basicConfig(level=logging.INFO, format="%(name)s %(message)s")
+        torch.cuda.set_device(gpu)
+        model, tok = load(model_path, torch.device("cuda", gpu))
+        warmup(model, tok)
+        conn.send(("ready", None))
+        while True:
+            item = conn.recv()
+            workdir = root / item.id
+            try:
+                train(model, tok, item.spec, workdir / "trained.tar",
+                      lambda value: conn.send(("step", value)), item.micro_limit)
+                outcome = "done"
+            except torch.cuda.OutOfMemoryError as error:
+                log_error("training", error)
+                outcome = "oom"
+            except Exception as error:
+                log_error("training", error)
+                outcome = "error"
+            del item
+            gc.collect()
+            if outcome != "done":
+                torch.cuda.empty_cache()
+            # The parent may now reschedule this job or delete its staging directory.
+            logger.info("GPU %d after job: allocated=%d reserved=%d", gpu, torch.cuda.memory_allocated(gpu),
+                        torch.cuda.memory_reserved(gpu))
+            conn.send((outcome, None))
+    except (EOFError, BrokenPipeError):
+        pass
+    except Exception as error:
+        log_error("GPU worker", error)
+    finally:
+        conn.close()
+
+
+class ProcessWorker:
+    def __init__(self, gpu, model_path, root, target=gpu_main):
+        self.gpu = gpu
+        self.model_path = model_path
+        self.root = root
+        self.target = target
+        self.process = None
+        self.conn = None
+        self._warmed = Event()
+        self._lock = Lock()
+        self._stopped = False
+
+    @property
+    def ready(self):
+        with self._lock:
+            return self._warmed.is_set() and self.process is not None and self.process.is_alive()
+
+    def _discard(self):
+        # Called under lock. Termination also interrupts a blocked recv in the dispatcher.
+        self._warmed.clear()
+        if self.process is not None:
+            if self.process.is_alive():
+                self.process.kill()
+            if self.process.pid is not None:
+                self.process.join()
+            self.process.close()
+            self.process = None
+
+    def close(self):
+        with self._lock:
+            self._stopped = True
+            self._discard()
+
+    def initialize(self):
+        if self.ready:
+            return
+        with self._lock:
+            self._discard()
+            if self.conn is not None:
+                self.conn.close()
+                self.conn = None
+            if self._stopped:
+                raise RuntimeError("worker stopped")
+            ctx = mp.get_context("spawn")
+            self.conn, child = ctx.Pipe()
+            self.process = ctx.Process(target=self.target, args=(child, self.gpu, self.model_path, self.root))
+            try:
+                self.process.start()
+            finally:
+                child.close()
+        if not self.conn.poll(300) or self.conn.recv()[0] != "ready":
+            raise RuntimeError("GPU initialization failed")
+        self._warmed.set()
+
+    def train(self, item, report):
+        destination = self.root / item.id / "trained.tar"
+        try:
+            self.conn.send(item)
+            while True:
+                event, value = self.conn.recv()
+                if event == "step":
+                    report(value)
+                elif event == "done":
+                    return destination
+                elif event in ("oom", "error"):
+                    raise RetryJob(oom=event == "oom")
+                else:
+                    raise RuntimeError("invalid GPU worker event")
+        except RetryJob:
+            raise
+        except Exception as error:
+            # Discard unread events (including progress from an interrupted callback).
+            # The next attempt must never consume another attempt's terminal event.
+            log_error("worker IPC", error)
+            with self._lock:
+                self._discard()
+            raise RetryJob() from error
+
+    def disconnect(self):
+        if self.conn is not None:
+            self.conn.close()

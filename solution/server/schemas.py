@@ -3,13 +3,18 @@ from typing import Annotated, Literal, Self
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 
+def utf8(value: str) -> str:
+    value.encode("utf-8")
+    return value
+
+
 def nonblank(value: str) -> str:
     if not value.strip():
         raise ValueError("expected nonblank text")
     return value
 
 
-Text = Annotated[str, AfterValidator(nonblank)]
+Text = Annotated[str, AfterValidator(utf8), AfterValidator(nonblank)]
 Tier = Literal["fast", "batch"]
 Status = Literal["queued", "running", "done", "failed"]
 QV = {"q_proj", "v_proj"}
@@ -24,7 +29,7 @@ class Schema(BaseModel):
 class Example(Schema):
     instruction: Text
     output: Text
-    input: str = ""
+    input: Annotated[str, AfterValidator(utf8)] = ""
 
 
 class LoRA(Schema):

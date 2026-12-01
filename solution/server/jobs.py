@@ -1,18 +1,23 @@
-import logging
 import math
+import os
+import shutil
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from threading import Lock, Thread
+from threading import Event, Lock, Thread
 from uuid import uuid4
 
+from engine.diagnostics import log_error
 from engine.export import publish_adapter
+from engine.process_worker import ProcessWorker, RetryJob
 from engine.scheduler import Scheduler, WorkItem
-from engine.worker import Worker
+from engine.worker import Worker, TrainingUnavailable
 from server.auth import authorized, digest, issue_token
 from server.schemas import JobRequest, JobStatus, Receipt
 
-logger = logging.getLogger(__name__)
+
+class NoTrainingCapacity(RuntimeError):
+    pass
 
 
 @dataclass
@@ -22,20 +27,37 @@ class Record:
 
 
 class JobRegistry:
-    def __init__(self, root: Path, scheduler: Scheduler, worker: Worker) -> None:
+    def __init__(self, root: Path, scheduler: Scheduler, worker: Worker | list[ProcessWorker]) -> None:
         self.root = root
         self._scheduler = scheduler
-        self._worker = worker
+        self._workers = worker if isinstance(worker, list) else [worker]
+        self._stop = Event()
+        self._retired = 0
         self._records: dict[str, Record] = {}
         self._lock = Lock()
-        self._thread = Thread(target=self._run, name="sorpa-worker")
+        self._threads = [Thread(target=self._run, args=(w,), name=f"sorpa-worker-{i}")
+                         for i, w in enumerate(self._workers)]
 
     def start(self) -> None:
-        self._thread.start()
+        for thread in self._threads:
+            thread.start()
 
     def close(self) -> None:
-        self._scheduler.close()
-        self._thread.join()
+        if any(isinstance(w, ProcessWorker) for w in self._workers):
+            self._stop.set()
+            self._scheduler.close(discard=True)
+        else:
+            self._scheduler.close()
+        for worker in self._workers:
+            if isinstance(worker, ProcessWorker):
+                worker.close()
+        for thread in self._threads:
+            thread.join()
+
+    @property
+    def ready(self):
+        return all(w.ready if isinstance(w, ProcessWorker) else not isinstance(w, TrainingUnavailable)
+                   for w in self._workers)
 
     def submit(self, spec: JobRequest) -> Receipt:
         job_id = str(uuid4())
@@ -43,6 +65,8 @@ class JobRegistry:
         deadline = time.time() + (60 if spec.tier == "fast" else 360)
         record = Record(digest(token), JobStatus(status="queued", done_steps=0, total_steps=spec.total_steps))
         with self._lock:
+            if self._retired == len(self._workers):
+                raise NoTrainingCapacity
             self._scheduler.put(WorkItem(job_id, spec))
             self._records[job_id] = record
         return Receipt(job_id=job_id, token=token, tier=spec.tier, deadline=deadline)
@@ -61,15 +85,51 @@ class JobRegistry:
                 counts[record.state.status] += 1
             return {"submitted": len(self._records), **counts}
 
-    def _run(self) -> None:
-        while (item := self._scheduler.take()) is not None:
-            self._execute(item)
-            del item
+    def _run(self, worker) -> None:
+        gpu = isinstance(worker, ProcessWorker)
+        init_failures = 0
+        try:
+            while not self._stop.is_set():
+                if gpu:
+                    try:
+                        worker.initialize()
+                        init_failures = 0
+                    except Exception as error:
+                        if not self._stop.is_set():
+                            log_error("worker initialization", error)
+                        init_failures += 1
+                        if init_failures == 3:
+                            worker.close()
+                            self._retire()
+                            return
+                        self._stop.wait(1)
+                        continue
+                try:
+                    item = self._scheduler.take(timeout=0.5) if gpu else self._scheduler.take()
+                except TimeoutError:
+                    continue
+                if item is None:
+                    return
+                self._execute(item, worker)
+                del item
+        finally:
+            if gpu:
+                worker.disconnect()
 
-    def _execute(self, item: WorkItem) -> None:
+    def _retire(self):
+        # A surviving slot can still deliver every queued job.
+        with self._lock:
+            self._retired += 1
+            if self._retired == len(self._workers):
+                self._scheduler.close(discard=True)
+                for record in self._records.values():
+                    if record.state.status == "queued":
+                        record.state = record.state.model_copy(update={"status": "failed", "done_at": time.time()})
+
+    def _execute(self, item: WorkItem, worker) -> None:
         with self._lock:
             record = self._records[item.id]
-            record.state = record.state.model_copy(update={"status": "running"})
+            record.state = record.state.model_copy(update={"status": "running", "done_steps": 0, "loss": None})
 
         def report_step(loss: float) -> None:
             with self._lock:
@@ -78,17 +138,38 @@ class JobRegistry:
                     raise ValueError("invalid optimizer step")
                 record.state = state.model_copy(update={"done_steps": state.done_steps + 1, "loss": loss})
 
+        staging = self.root / item.id
+        retry = False
+        limit = item.micro_limit or min(item.spec.train.batch_size, 2048 // item.spec.train.max_len)
+        status = "failed"
         try:
-            adapter = self._worker.train(item, report_step)
-            with self._lock:
-                if record.state.done_steps != record.state.total_steps:
-                    raise ValueError("worker returned before the last optimizer step")
-            publish_adapter(adapter, self.root / f"{item.id}.tar")
-        except Exception as error:
-            # Exceptions from a future trainer can contain private example text.
-            logger.error("Job %s failed (%s)", item.id, type(error).__name__)
-            status = "failed"
-        else:
+            staging.mkdir()
+            adapter = worker.train(item, report_step)
+            if record.state.done_steps != record.state.total_steps:
+                raise ValueError("worker returned before the last optimizer step")
+            destination = self.root / f"{item.id}.tar"
+            if isinstance(adapter, Path):
+                os.replace(adapter, destination)
+            else:
+                publish_adapter(adapter, destination)
             status = "done"
+        except RetryJob as error:
+            log_error("retry training", error)
+            retry = True
+            if error.oom:
+                limit = 1 if item.attempt == 2 else max(1, limit // 2)
+        except Exception as error:
+            log_error("job", error)
+            retry = isinstance(worker, ProcessWorker)
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
         with self._lock:
+            if retry and item.attempt < 3 and not self._stop.is_set():
+                record.state = record.state.model_copy(update={"status": "queued", "done_steps": 0, "loss": None})
+                try:
+                    self._scheduler.put(replace(item, attempt=item.attempt + 1, micro_limit=limit))
+                    return
+                except RuntimeError:
+                    if not self._stop.is_set():
+                        raise
             record.state = record.state.model_copy(update={"status": status, "done_at": time.time()})

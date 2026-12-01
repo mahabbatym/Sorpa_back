@@ -1,3 +1,4 @@
+import os
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -7,9 +8,11 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 
+from engine.process_worker import ProcessWorker
+from server.limits import RequestSizeLimit
 from engine.scheduler import Scheduler, TierScheduler
 from engine.worker import TrainingUnavailable, Worker
-from server.jobs import JobRegistry
+from server.jobs import JobRegistry, NoTrainingCapacity
 from server.schemas import JobRequest, JobStatus, Receipt
 
 
@@ -17,7 +20,14 @@ def create_app(worker: Worker | None = None, scheduler_factory: Callable[[], Sch
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         with TemporaryDirectory(prefix="sorpa-") as directory:
-            jobs = JobRegistry(Path(directory), scheduler_factory(), worker if worker is not None else TrainingUnavailable())
+            root = Path(directory)
+            workers = worker
+            if workers is None and (model_path := os.environ.get("SORPA_MODEL_PATH")):
+                count = int(os.environ.get("SORPA_GPU_COUNT", "2"))
+                if count not in (1, 2):
+                    raise ValueError("expected one or two GPU workers")
+                workers = [ProcessWorker(i, model_path, root) for i in range(count)]
+            jobs = JobRegistry(root, scheduler_factory(), workers if workers is not None else TrainingUnavailable())
             app.state.jobs = jobs
             jobs.start()
             try:
@@ -27,13 +37,18 @@ def create_app(worker: Worker | None = None, scheduler_factory: Callable[[], Sch
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
+    app.add_middleware(RequestSizeLimit)
+
     @app.exception_handler(RequestValidationError)
     async def invalid_job(request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse({"detail": "Invalid job"}, status_code=400)
 
     @app.post("/v1/jobs")
     def submit(spec: JobRequest) -> Receipt:
-        return app.state.jobs.submit(spec)
+        try:
+            return app.state.jobs.submit(spec)
+        except NoTrainingCapacity:
+            raise HTTPException(503, "Training workers unavailable") from None
 
     def private_status(job_id: str, request: Request) -> JobStatus:
         headers = request.headers.getlist("authorization")
@@ -55,6 +70,8 @@ def create_app(worker: Worker | None = None, scheduler_factory: Callable[[], Sch
 
     @app.get("/v1/stats")
     def stats() -> dict[str, int]:
+        if not app.state.jobs.ready:
+            raise HTTPException(503, "Training workers unavailable")
         return app.state.jobs.stats()
 
     return app
