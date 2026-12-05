@@ -1,0 +1,20 @@
+{
+ "score": 1.3932,
+ "geo_mean_ratio": 1.3932,
+ "gates": {
+  "api": true,
+  "quality": true,
+  "isolation": true,
+  "all_four_scenarios": true
+ },
+ "ratios": {
+  "steady": 1.4036,
+  "burst": 1.7676,
+  "hetero": 1.1868,
+  "tiny": 1.2794
+ },
+ "pass_threshold": 1.2,
+ "passed": true,
+ "tiebreak_fast_p95": 6.11,
+ "contest_version": "2026-11-29"
+}

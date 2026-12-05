@@ -17,10 +17,12 @@ class BatchedLoRALinear(nn.Module):
         self.A = nn.Parameter(a.to(base.weight.device))
         self.B = nn.Parameter(torch.zeros(base.out_features, rank, dtype=torch.float32, device=base.weight.device))
 
+    def delta(self, x):
+        return F.linear(F.linear(x.to(self.A.dtype), self.A), self.B) * self.scale
+
     def forward(self, x):
         base = self.base(x)
-        delta = F.linear(F.linear(x.to(self.A.dtype), self.A), self.B) * self.scale
-        return (base + delta).to(base.dtype)
+        return (base + self.delta(x)).to(base.dtype)
 
 
 @contextmanager

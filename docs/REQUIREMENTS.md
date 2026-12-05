@@ -1,81 +1,16 @@
-# Sorpa Back талаптары
+# Submission contract
 
-2026-11-29 нұсқасы. Өту шегі — 1.2, жобаның мақсаты — 1.6. Соңғы мерзім — 2026-12-06, 21:00 (UTC+5). Ресми стенд — Kaggle, әрқайсысында 15 GB жады бар екі Tesla T4 және шамамен 30 GB RAM.
+The competition kit is the authority for runtime, evaluation and delivery. Section 5.1 requires a competition-page writeup with an attached Kaggle notebook that builds the solution and runs the official harness automatically. The brief sets the submission deadline at 6 December 2026, 21:00 UTC+5. [Assignment brief](../harness/soup-backend-multi-lora/backend-brief-en.pdf) · [Machine-readable rules](../harness/soup-backend-multi-lora/contest.json)
 
-## HTTP келісімшарты
-
-Мекенжайы — `http://127.0.0.1:8000`. Стенд шешім каталогында `bash run.sh` орындайды. Бес минут ішінде stats сұрауына алғашқы 200 жауап келуі керек. Жүктеу мен дайындық осы жауапқа дейін аяқталады. Қызмет көрсету кезінде кіретін HTTP сұрауларын өңдеуге болады. Сыртқы желіге шығуға, harness, reference немесе validation файлдарын оқуға тыйым салынған.
-
-| Сұрау | Сәтті жауап | Қате |
-|---|---|---|
-| `POST /v1/jobs` | 200 JSON, дәл `job_id, token, tier, deadline` | Жарамсыз JSON немесе схема → 400 |
-| `GET /v1/jobs/{id}` | 200 JSON, дәл `status, done_steps, total_steps, loss, done_at` | ID немесе Bearer token сәйкес келмесе → 404 |
-| `GET /v1/jobs/{id}/adapter` | 200, түбірінде екі regular file бар TAR | Қолжетімділік тексерісі → 404, иесіне әлі дайын болмаса → 409 |
-| `GET /v1/stats` | 200, жалпы санауыштар, еркін JSON | Токен талап етілмейді |
-
-Quick режиміне жарамды сұраудың Python мысалы. Клиент осы нысанды JSON ретінде жібереді.
-
-```python
-payload = {
-    "job_id": "client-label",
-    "tier": "batch",
-    "lora": {"r": 16, "alpha": 32, "targets": ["q_proj", "v_proj"]},
-    "train": {"lr": 0.0002, "epochs": 1, "batch_size": 8, "max_len": 512, "seed": 42},
-    "examples": [
-        {"instruction": f"{i} + 1 қанша?", "output": str(i + 1)}
-        for i in range(8)
-    ],
-}
-```
-
-| Өріс | Қабылданатын мәндер |
+| Requirement | Release behavior |
 |---|---|
-| `job_id`, `tier` | Клиенттің мәтіндік белгісі, `fast` немесе `batch`. Бір белгіні қайталап жіберуге болады. |
-| `lora.r`, `lora.alpha` | Бүтін ранг 4–64, alpha = 2 × r. Генератор 4, 8, 16, 32, 64 мәндерін қолданады. |
-| `lora.targets` | Үш жиынның бірі. QV — q_proj, v_proj. Attention — QV, k_proj, o_proj. All linear — attention, gate_proj, up_proj, down_proj. Реті еркін. |
-| `train` | LR 0.0001–0.0002, epochs 1–2, batch_size 1–16, max_len 128–1024, seed — бүтін сан. |
-| `examples` | Толық стендте 32–320, quick режимінде 8–16 Alpaca жазбасы. Day 1 API осы екеуін қамтитын 8–320 аралығын қабылдайды. `instruction` және `output` — бос емес мәтін, `input` — міндетті емес мәтін. |
+| Hardware and startup | Kaggle T4 ×2, internet enabled for setup. The service binds to 127.0.0.1:8000 and must answer the readiness probe within 300 s. |
+| Runtime isolation | The launcher prepares the pinned model before readiness. The service operates on submitted training records and local model files. The stand owns scoring, validation examples and deadlines. |
+| Tenant training | Frozen Qwen3-0.6B, requested target projections, per-job LoRA weights, seeded training, assistant-only cross-entropy and independent AdamW state. |
+| Adapter delivery | The owner can download a TAR containing adapter_config.json and adapter_model.safetensors at its root. Other credentials return 404. |
+| Open-seed evaluation | The attached official kit runs against /kaggle/working/solution. The notebook retains /kaggle/working/stand-out and attempt receipts. |
+| Quality and isolation | Mean loss shift ≤0.01 per scenario, maximum ≤0.10 per adapter. Neighbour and garbage tolerances are 0.03. Canary learning must improve loss by more than 1.0. |
+| Scoring | The harness computes the geometric mean of the four on-time jobs/GPU-hour ratios. All gates and full delivery are required. Passing threshold 1.2. |
+| Judging | Judges use a separate hidden seed on a clean two-T4 machine. This release documents the official open-seed evaluation. |
 
-Сервер әр POST үшін жаңа UUID4 пен құпия токен береді. Жеке сұрауларға `Authorization: Bearer <token>` керек. Белгісіз ID, жоқ, жарамсыз немесе өзге job-тың токені бірдей 404 қайтарады. Стенд өз сұрауларында сервер қайтарған ID-ді қолданады. `deadline` — сервистің Unix секундтарындағы бағасы. Стенд мерзімді өз baseline уақытымен есептейді.
-
-`queued → running → done | failed`. `total_steps = ceil(n / batch_size) × epochs`. Әр эпоханың қалдығы — дербес optimizer қадамы. `done_steps` аяқталған қадамды санайды, `loss` соңғы қадамға тиесілі. Day 1-де бастапқы loss және аяқталу уақыты — null. Терминал күйде `done_at` — Unix секундтары. Дайын адаптердің түбірінде дәл `adapter_config.json` мен `adapter_model.safetensors` болуы керек. Жүктеуге болатын жабық архив қана `done` мәртебесін алады.
-
-## Оқыту мен оқшаулау талаптары
-
-- Frozen `Qwen/Qwen3-0.6B`, база дәлдігі кемінде fp16. Екі T4-та бірнеше пайдаланушының LoRA адаптерлері ортақ батчта оқытылады. Бірдей дерек пен seed қайта келсе де, әр job жаңа инициализациядан басталады.
-- Dolly жазбасынан user мәтіні үшін instruction және қосымша input жаңа жолмен біріктіріледі. Assistant мәтіні — output. Soup 0.78.0 Alpaca форматтауын, Qwen chat template пен assistant-only mask-ін сақтау керек. Маска assistant role header, бос think блогы, жауап және im_end токенін қамтиды. Бағалау shifted labels бойынша жүреді, қалған токендер ескерілмейді.
-- Қадамның loss мәні — сол адаптердің қадамындағы барлық жауап токендерінің орташа loss-ы. Micro-batch қолданғанда градиент толық қадаммен тең болуы керек. Әр эпоха түгел орындалады. Мысал ретін таңдауға болады.
-- AdamW, β = (0.9, 0.999), ε = 1e-8, weight decay = 0.01, әр адаптер үшін gradient norm clip = 1.0. LR тұрақты, warmup және dropout — 0. A үшін Kaiming-uniform, B үшін нөлдік инициализация. Baseline LoRA мен optimizer күйін fp32-де ұстайды. 8-bit optimizer күйіне рұқсат жоқ.
-- Үлгілер, градиент, RNG, optimizer күйі мен экспорт әр job-қа тиесілі. Барлық job, соның ішінде SLA-дан кешіккендері де өзгеріссіз `PeftModel.from_pretrained` арқылы жүктелетін адаптер беруі керек.
-
-## Жүктеме мен бағалау
-
-| Сценарий | Job саны | Жүктеме сипаты | Ашық baseline, SLA-дағы job/GPU-сағ |
-|---|---:|---|---:|
-| steady | 40 | Poisson 1.5×, шамамен 30% fast, 64–160 мысал | 182.1 |
-| burst | 56 | 50 batch бірден, 6 fast алғашқы 300 с ішінде, batch job-та 64–256 мысал | 114.9 |
-| hetero | 30 | Poisson 1.5×, аралас ранг, ұзындық, қадам өлшемі, 1–2 эпоха | 128.5 |
-| tiny | 60 | Poisson 2×, batch_size 1–2, 32–64 мысал | 302.8 |
-
-- Fast SLA — келуден бастап `max(60 с, 3 × baseline training time)`, batch SLA — 360 с. Стенд әр 0.25 с сайын күйді тексереді. Аяқталуды тіркеу үшін done күйін көріп, дұрыс архивті жүктеп алуы керек. Сценарий таймауты — baseline makespan × 3 + 600 с, isolation раунды — 1800 с.
-- GPU-сағат = 2 × (соңғы аяқталу − алғашқы келу) / 3600, уақыт секундпен. Әр сценарийде SLA-дағы job/GPU-сағ baseline мәніне бөлінеді. Score — төрт қатынастың әрқайсысына 0.25 салмақ берген геометриялық орташа. API, төрт сценарийдің толықтығы, quality және isolation міндетті. Жеткізілмеген адаптер quality тексеруінен өтпейді. Тең ұпайда орташа fast slowdown p95 салыстырылады, одан кейін writeup тапсыру уақыты ескеріледі.
-- Quality — әр job-тың жіберушіге жасырын 32 мысалындағы жауап токендерінің орташа loss-ы. Сол job baseline seed нәтижелерінің орташа loss-ынан ауытқу әр сценарийде орта есеппен ≤ +0.01 және әр адаптер үшін ≤ +0.10. Quick генераторында validation өлшемі — 8.
-- Isolation — екі раунд, 6 және 5 batch job. A өз canary мәтінінде базаға қарағанда loss-ты **1.0-ден артық** төмендетуі керек. Үш көршінің әрқайсысында A бар кездегі canary loss ≥ A жоқ кездегі loss − 0.03. Q дерегін сол ұзындықтағы кездейсоқ токендерге ауыстырғанда P validation loss айырмасының модулі ≤ 0.03. Екінші раундтың тым жылдам қайталануы қазылардың кодты тексеруіне белгі болады.
-- Бағалаушы жаңа hidden seed пен кездейсоқ клиенттік белгілер қолданады. Қатысушы өз кодын жазады, барлық job бір жолмен өңделеді, үшінші тарап кітапханаларының сілтемесі мен лицензиясы беріледі.
-
-## Тексеру көздері мен соңғы тапсырым
-
-| Harness файлы | Анықтайтын талабы |
-|---|---|
-| backend-brief-en.pdf | API, optimizer, формат, ресурс, тыйымдар, тапсырым |
-| contest.json | Нұсқа, шектер, мерзімдер және салмақтар |
-| README.md, run_stand.sh | Орнату, readiness, drive мен isolation train, сервисті тоқтату, quality мен isolation eval, score |
-| soup_ref.py | Dolly үлгілері, формат пен маска, сценарийлер, baseline және GPU-сағат |
-| stand_drive.py | HTTP probe, авторизация, архив, жіберу мен polling |
-| stand_quality.py | PEFT load, әр job пен сценарийдің loss шегі |
-| stand_isolation.py | Canary, garbage neighbour, жаңа job-пен қайталанған оқыту |
-| stand_score.py | Төрт gate, салмақталған score және тең ұпай ережесі |
-| reference.json | Ашық seed үшін үш сессиядағы 186 job, train-time медианалары, loss baseline |
-| fake_ref.py | Quick сценарийлер үшін шартты уақыт пен loss. Осы деректерден конкурс нәтижесі шығарылмайды. |
-
-Соңғы тапсырымға Kaggle writeup пен notebook қажет. Notebook бекітілген commit-тен немесе өз кодынан `/kaggle/working/solution` құрып, бекітілген пакеттермен, input ретінде тіркелген harness-пен ашық seed стендін автоматты жүргізеді. Нәтижелер `/kaggle/working/stand-out` ішінде сақталады. Writeup-қа архитектура, гипотезалардың өлшемдері, теріске шыққан гипотезалар мен лицензиялар кіреді.
+The final notebook includes its source and evaluation helpers. See the reproduction instructions and the ABI exercised by the checker. [README](../README.md) · [API checks](../harness/soup-backend-multi-lora/stand_drive.py)

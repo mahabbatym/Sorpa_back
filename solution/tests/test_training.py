@@ -364,3 +364,55 @@ def test_tokenizer_memory_failure_propagates(monkeypatch, small_tokenizer, spec)
     monkeypatch.setattr(data, "build_assistant_only_labels", out_of_memory)
     with pytest.raises(torch.OutOfMemoryError):
         data.encode(spec["examples"][0], small_tokenizer, 128)
+
+
+@pytest.mark.parametrize("zero_targets", [False, True])
+def test_pair_matches_solo_and_restores_base(model, small_tokenizer, spec, tmp_path, zero_targets, monkeypatch):
+    from engine.pair import train_pair
+    from engine.profiling import JobProfile
+    from engine.scheduler import WorkItem
+    model.to(os.getenv("SORPA_TEST_DEVICE", "cpu"))
+    specs = [copy.deepcopy(spec), copy.deepcopy(spec)]
+    specs[1]["train"].update(seed=37, lr=.0001)
+    specs[1]["examples"] = [dict(row, output="Other answer") for row in spec["examples"]]
+    if zero_targets:
+        from engine import pair
+        original = pair.encode
+        def encode(row, tok, max_len):
+            encoded = original(row, tok, max_len)
+            if row["output"] == "Other answer":
+                encoded["labels"] = [-100] * len(encoded["input_ids"])
+            return encoded
+        monkeypatch.setattr(pair, "encode", encode)
+        monkeypatch.setattr("engine.trainer.encode", encode)
+    items = [WorkItem(str(i), JobRequest.model_validate(s)) for i, s in enumerate(specs)]
+    for item in items:
+        (tmp_path/item.id).mkdir()
+    before = {n: p.clone() for n, p in model.named_parameters()}
+    paired = {item.id: [] for item in items}
+    profiles = {item.id: JobProfile(tmp_path, 0, item) for item in items}
+    assert train_pair(model, small_tokenizer, items, tmp_path,
+                      lambda item, loss: paired[item.id].append(loss), profiles)
+    events = [json.loads(line) for line in (tmp_path/"worker-0.jsonl").read_text().splitlines()]
+    assert sum(e["event"] == "microbatch" and e["active_adapters"] == 2 for e in events) == 4
+    for item in items:
+        solo = []
+        dest = tmp_path/item.id
+        train(model, small_tokenizer, item.spec, dest/"solo.tar", solo.append)
+        assert len(solo) == item.spec.total_steps
+        assert max(abs(a - b) for a, b in zip(solo, paired[item.id], strict=True)) < 1e-5
+        weights = [load_file(unpack(dest/name, dest/name.split(".")[0]) / "adapter_model.safetensors")
+                   for name in ("solo.tar", "trained.tar")]
+        assert weights[0].keys() == weights[1].keys()
+        for key in weights[0]:
+            torch.testing.assert_close(weights[0][key], weights[1][key], atol=1e-5, rtol=0)
+    assert all(torch.equal(before[n], p) and p.grad is None for n, p in model.named_parameters())
+
+
+def test_pair_rejects_length_mismatch_before_training(model, small_tokenizer, spec, tmp_path):
+    from engine.pair import train_pair
+    from engine.scheduler import WorkItem
+    other = dict(spec, examples=[dict(row, instruction="long " * 400) for row in spec["examples"]])
+    items = [WorkItem(str(i), JobRequest.model_validate(s)) for i, s in enumerate((spec, other))]
+    assert not train_pair(model, small_tokenizer, items, tmp_path, lambda *args: pytest.fail("unexpected step"))
+    assert not list(tmp_path.iterdir())

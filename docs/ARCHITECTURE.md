@@ -1,14 +1,19 @@
-# Day 2 V0 архитектурасы
+# Architecture
 
-`solution/run.sh` CUDA PyTorch-ты тексеріп, system-site-packages қосылған жеке venv-ті әдепкіде /tmp ішінде жасайды. PyTorch нұсқасы image-дегі нақты wheel нұсқасына бекітіледі. Бекітілген Hugging Face snapshot readiness-ке дейін жүктеледі. Сервис offline режимде бір Uvicorn процесін іске қосады. Сервис тек өз коды, модель кэші, пайдаланушының POST деректері және уақытша job каталогымен жұмыс істейді.
+## Admission and dispatch
 
-## Жұмыс барысы
+One Uvicorn process validates each request and assigns a UUID and bearer credential. The registry stores a digest of the credential. Each GPU has a dispatcher thread and a spawned training process. Readiness follows tokenizer, frozen-model and optimizer warm-up on both workers. Every dispatch reads the same condition-protected queue. [API](../solution/server/api.py) · [Registry](../solution/server/jobs.py)
 
-1. API кіріс схемасын, UTF-8 мәтінін және 64 MiB request шегін тексереді. Registry UUID4 пен bearer token жасап, token digest-ін сақтайды. Әр жүктеу мен status сұрауы сол digest арқылы тексеріледі. Клиенттік белгі файл атауына түспейді.
-2. Әр GPU-ға бір диспетчер ағыны мен бір spawn процесі тиесілі. CUDA тек training процестерінде инициализацияланады. Әрқайсысы tokenizer мен FP16 базаны бір рет жүктеп, уақытша адаптермен forward, backward және optimizer warmup жасайды. Барлық worker дайын болғанда stats 200 береді. Процесс жоғалса readiness қайтадан 503 болады.
-3. Диспетчер бос орынға fast FIFO-дан, кейін batch FIFO-дан job алады. Әр job жеке CPU генераторымен FP32 A/B салмақтарын құрады. База мұздатылған. QV, attention немесе барлық жеті projection-ға уақытша wrapper қосылады. Job аяқталғанда бастапқы модульдер қалпына келеді.
-4. Soup 0.78.0 Alpaca formatter мен labeler-і Qwen chat template-ін қолданады. Оң жақ padding-де attention mask нөл, label −100. Epoch сайын job seed-інен құрылған жеке RNG мысалдарды араластырады. Соңғы қысқа batch толық optimizer қадамын алады.
-5. Бір micro-batch әдепкіде 2048 padded token-нен аспайды. LM head келесі токені supervised болған жасырын күйлерге ғана қолданылады. FP32 cross-entropy қосындысы бүкіл optimizer қадамындағы shifted target санына бөлінеді. Target жоқ болса нөл градиентпен AdamW қадамы, соның ішінде weight decay орындалады.
-6. Әр job-тың AdamW күйі мен loss scale-ы жеке. Шекті емес loss немесе градиент шықса, параметрлерді жаңартпай сол batch қайта есептеледі. Үш FP16 әрекетінен кейін FP32 есептеу уақытша base көшірмелерімен орындалады. Тек аяқталған optimizer қадамы IPC арқылы хабарланады.
-7. Worker CPU-ға адаптер тензорларын шығарып, server берген каталогқа екі файлдық TAR жазады. Registry қадам санын тексеріп, файлды атомарлы жариялағаннан кейін ғана done күйін береді. Салмақ байттары IPC арқылы тасымалданбайды. Дайын TAR бүкіл сервис сессиясында қайта жүктеуге қолжетімді.
-8. OOM шықса ақаулы әрекет аяқталып, градиенттер мен жад босайды. Job кезекке қайтып, кішірейген micro-batch-пен бастапқы seed-тен қайта оқиды. Қайталанған OOM соңғы әрекетте micro-batch 1-ге түседі. Процесс құласа оның орны бөлек қайта іске қосылады. Әр job-қа барлығы үш әрекет беріледі. Shutdown қабылданған кезекті босатып, GPU процестерін тоқтатады.
+Before dispatch the scheduler estimates work from truncated text length, epoch count and optimizer steps. A moving average of seconds per work unit adjusts each GPU’s estimated start deadline. Fast requests take priority over ordinary batches, with age promotion at dispatch boundaries. Work already executing is non-preemptive. Pair admission considers only first-attempt short batch jobs of similar cost with matching rank, targets, step count and batch size. It leaves work for the other GPU. [Scheduler](../solution/engine/scheduler.py)
+
+## One optimizer per tenant
+
+Each GPU keeps a frozen FP16 Qwen base resident. An adapter starts from its own seed with FP32 LoRA parameters. Soup formats Alpaca records and builds assistant labels. The trainer shifts labels, filters ignored targets and applies the LM head to supervised positions. Microbatch losses accumulate against the total supervised-token count for the current tenant’s optimizer step. AdamW uses per-job moments and loss scaling, gradient clipping at 1.0 and weight decay of 0.01. [Trainer](../solution/engine/trainer.py) · [Optimizer](../solution/engine/optim.py)
+
+The solo planner partitions rows within an existing optimizer batch under a 2,048-padded-token budget. For a pair, row ownership selects each LoRA delta. The two token-normalized losses share a backward pass, then each optimizer updates its own parameters. The pair path checks all planned steps for padding and GPU headroom before its first update. A rejected pair returns to solo dispatch. [Packing](../solution/engine/batching.py) · [Paired updates](../solution/engine/pair.py)
+
+## Completion and recovery
+
+A worker reports completed optimizer steps over IPC. On a recoverable error the registry resets progress and retries from the job seed. Memory pressure reduces the permitted microbatch width. A worker progress timeout bounds stalled IPC. After export the registry checks the archive and expected step count, then publishes the TAR by rename. Owner-authenticated downloads remain available for the lifetime of the process. The queue and job registry are in memory. [Workers](../solution/engine/process_worker.py) · [Export](../solution/engine/export.py)
+
+The evaluator runs in a separate environment, drives the backend over loopback, stops the service, then evaluates the downloaded adapters with PEFT. The notebook validates the attached kit and keeps official results in the Kaggle working directory. The service fetches the pinned model before readiness and enters offline mode. [Launcher](../solution/run.sh) · [Official stand](../harness/soup-backend-multi-lora/run_stand.sh)

@@ -1,0 +1,17 @@
+{
+  "run": 1,
+  "variant": "optimized",
+  "commit": "2e94cbfeb4d95146c51a209b94025a21c055918f",
+  "source_sha256": "ca3367e2f8e9098297c8d6d11a9c7aefe011ebc73ee3cba3a3da5ea56f432ab1",
+  "baseline_commit": "0484c803da64b45faf8b628f794744dcf88dec5f",
+  "fallback_package": "684b60a4245166dd7ae3d74067c0cff8b43ddf5e",
+  "tools_sha256": "a2a91f9fd064d53991c10582977e826542de830b98e90ce627e7f11914a4c275",
+  "reference_sha256": "2950407beb5257864949feb8faea2fad1d83594c970d95ee91b1f9434b055466",
+  "seed": 20261127,
+  "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "environment": {
+    "ISO_SEED": "4242",
+    "SORPA_GPU_COUNT": "2"
+  },
+  "validation_sha256": "e68e8062813d64b741b772f34f4439ef4ccb6c4b22ee98b376a4067d595898ae"
+}

@@ -1,0 +1,1839 @@
+{
+ "reference": "/kaggle/input/competitions/soup-backend-multi-lora/reference.json",
+ "seed": 20261127,
+ "scenarios": {
+  "steady": {
+   "metrics": {
+    "n_jobs": 40,
+    "n_done": 40,
+    "n_fast": 13,
+    "makespan_s": 281.7,
+    "gpu_hours": 0.1565,
+    "in_sla": 40,
+    "in_sla_per_gpu_hour": 255.6,
+    "fast_slowdown_p50": 1.164251968503937,
+    "fast_slowdown_p95": 1.831161170104146,
+    "batch_max_wait_s": 106.46699999999998,
+    "mean_t_service_s": 18.8,
+    "sum_t_service_s": 752.2,
+    "ratio_vs_reference": 1.4036
+   },
+   "reference_metrics": {
+    "n_jobs": 40,
+    "n_done": 40,
+    "n_fast": 13,
+    "makespan_s": 395.3,
+    "gpu_hours": 0.2196,
+    "in_sla": 40,
+    "in_sla_per_gpu_hour": 182.1,
+    "fast_slowdown_p50": 1.237103282831005,
+    "fast_slowdown_p95": 2.7041895125690854,
+    "batch_max_wait_s": 173.3577039361028,
+    "mean_t_service_s": 18.8,
+    "sum_t_service_s": 752.2
+   },
+   "errors": [],
+   "jobs": {
+    "st-00": {
+     "tier": "fast",
+     "arrival_s": 0.0,
+     "finish_s": 12.123,
+     "state": "done",
+     "id": "316de8fe-2493-4843-96d4-50a06b5101ce",
+     "submit_t": 0.0,
+     "post_s": 0.005
+    },
+    "st-01": {
+     "tier": "batch",
+     "arrival_s": 10.061,
+     "finish_s": 29.427,
+     "state": "done",
+     "id": "f3fe4360-d7dd-4fc3-a3ab-a797805ef8a5",
+     "submit_t": 10.061,
+     "post_s": 0.007
+    },
+    "st-02": {
+     "tier": "fast",
+     "arrival_s": 12.533,
+     "finish_s": 20.007,
+     "state": "done",
+     "id": "7d893f1e-09c0-4058-a1b6-1bb6c29e509d",
+     "submit_t": 12.533,
+     "post_s": 0.004
+    },
+    "st-03": {
+     "tier": "batch",
+     "arrival_s": 14.257,
+     "finish_s": 31.713,
+     "state": "done",
+     "id": "8107b7a0-ce6c-4d50-8540-39243745b0a6",
+     "submit_t": 14.257,
+     "post_s": 0.005
+    },
+    "st-04": {
+     "tier": "batch",
+     "arrival_s": 25.096,
+     "finish_s": 87.211,
+     "state": "done",
+     "id": "8067b57a-e1df-42a4-8e08-f0baa8b50ffc",
+     "submit_t": 25.096,
+     "post_s": 0.005
+    },
+    "st-05": {
+     "tier": "fast",
+     "arrival_s": 25.862,
+     "finish_s": 45.535,
+     "state": "done",
+     "id": "b0cda2dc-eece-4048-9179-a929d8ade290",
+     "submit_t": 25.862,
+     "post_s": 0.005
+    },
+    "st-06": {
+     "tier": "batch",
+     "arrival_s": 29.916,
+     "finish_s": 36.821,
+     "state": "done",
+     "id": "94f9847a-3c90-4982-86b7-a931550400be",
+     "submit_t": 29.916,
+     "post_s": 0.002
+    },
+    "st-07": {
+     "tier": "batch",
+     "arrival_s": 35.032,
+     "finish_s": 45.784,
+     "state": "done",
+     "id": "980bf066-b750-43e6-b1bc-b2b4c466683f",
+     "submit_t": 35.032,
+     "post_s": 0.004
+    },
+    "st-08": {
+     "tier": "batch",
+     "arrival_s": 40.956,
+     "finish_s": 54.495,
+     "state": "done",
+     "id": "a7b4a10e-5b88-468c-8f80-65158a7b475f",
+     "submit_t": 40.956,
+     "post_s": 0.005
+    },
+    "st-09": {
+     "tier": "batch",
+     "arrival_s": 41.941,
+     "finish_s": 59.113,
+     "state": "done",
+     "id": "dd830090-3803-439b-909d-f6f43a65cd91",
+     "submit_t": 41.941,
+     "post_s": 0.005
+    },
+    "st-10": {
+     "tier": "batch",
+     "arrival_s": 48.185,
+     "finish_s": 72.68,
+     "state": "done",
+     "id": "827aa74f-80bc-4538-91eb-9801acf9cb9e",
+     "submit_t": 48.185,
+     "post_s": 0.005
+    },
+    "st-11": {
+     "tier": "fast",
+     "arrival_s": 52.537,
+     "finish_s": 68.334,
+     "state": "done",
+     "id": "4063dc94-aa2f-4346-904e-b9d10e34a1b6",
+     "submit_t": 52.537,
+     "post_s": 0.006
+    },
+    "st-12": {
+     "tier": "batch",
+     "arrival_s": 64.476,
+     "finish_s": 78.307,
+     "state": "done",
+     "id": "8de6fa4b-a9d7-403f-8d69-54be1071f897",
+     "submit_t": 64.476,
+     "post_s": 0.004
+    },
+    "st-13": {
+     "tier": "batch",
+     "arrival_s": 64.656,
+     "finish_s": 99.451,
+     "state": "done",
+     "id": "2e603565-2bc7-467b-a956-e6cfb26b9ca7",
+     "submit_t": 64.656,
+     "post_s": 0.007
+    },
+    "st-14": {
+     "tier": "batch",
+     "arrival_s": 84.406,
+     "finish_s": 115.506,
+     "state": "done",
+     "id": "4f57c8e3-3a33-450c-b3cf-5ee27dfe9692",
+     "submit_t": 84.406,
+     "post_s": 0.007
+    },
+    "st-15": {
+     "tier": "batch",
+     "arrival_s": 85.594,
+     "finish_s": 95.389,
+     "state": "done",
+     "id": "be9741a0-b28c-471b-84a7-98f3526d568e",
+     "submit_t": 85.594,
+     "post_s": 0.004
+    },
+    "st-16": {
+     "tier": "batch",
+     "arrival_s": 96.116,
+     "finish_s": 109.654,
+     "state": "done",
+     "id": "f369f36d-4af0-4f4a-aad8-aed54508e87f",
+     "submit_t": 96.116,
+     "post_s": 0.005
+    },
+    "st-17": {
+     "tier": "fast",
+     "arrival_s": 100.553,
+     "finish_s": 122.732,
+     "state": "done",
+     "id": "3a087000-4fb9-4d3a-a371-b83a65100674",
+     "submit_t": 100.553,
+     "post_s": 0.005
+    },
+    "st-18": {
+     "tier": "fast",
+     "arrival_s": 111.874,
+     "finish_s": 124.515,
+     "state": "done",
+     "id": "c61dcdc6-7792-4b6e-bd05-c89416861aa2",
+     "submit_t": 111.874,
+     "post_s": 0.004
+    },
+    "st-19": {
+     "tier": "fast",
+     "arrival_s": 113.14,
+     "finish_s": 139.483,
+     "state": "done",
+     "id": "233e600a-7490-465a-9a2e-0af5b938042c",
+     "submit_t": 113.14,
+     "post_s": 0.006
+    },
+    "st-20": {
+     "tier": "batch",
+     "arrival_s": 115.571,
+     "finish_s": 217.027,
+     "state": "done",
+     "id": "e6439c41-8ff9-47d9-8361-08e54321b9b3",
+     "submit_t": 115.571,
+     "post_s": 0.008
+    },
+    "st-21": {
+     "tier": "batch",
+     "arrival_s": 116.143,
+     "finish_s": 130.893,
+     "state": "done",
+     "id": "09e25fd2-fac4-4aba-9b2c-7692666a5ada",
+     "submit_t": 116.143,
+     "post_s": 0.004
+    },
+    "st-22": {
+     "tier": "batch",
+     "arrival_s": 125.597,
+     "finish_s": 173.399,
+     "state": "done",
+     "id": "6e0ad2c4-51f5-4920-9fcb-cfd9724e6891",
+     "submit_t": 125.597,
+     "post_s": 0.005
+    },
+    "st-23": {
+     "tier": "batch",
+     "arrival_s": 130.383,
+     "finish_s": 142.872,
+     "state": "done",
+     "id": "28e359bf-15fc-42dd-8ad9-dc38a82b4d78",
+     "submit_t": 130.383,
+     "post_s": 0.004
+    },
+    "st-24": {
+     "tier": "fast",
+     "arrival_s": 131.821,
+     "finish_s": 159.097,
+     "state": "done",
+     "id": "8ec16624-5caa-482e-ab99-18661a20cbe3",
+     "submit_t": 131.821,
+     "post_s": 0.006
+    },
+    "st-25": {
+     "tier": "batch",
+     "arrival_s": 133.155,
+     "finish_s": 160.123,
+     "state": "done",
+     "id": "b654c1f3-86fb-4e22-9587-b37f5b7e4fcc",
+     "submit_t": 133.155,
+     "post_s": 0.004
+    },
+    "st-26": {
+     "tier": "batch",
+     "arrival_s": 133.684,
+     "finish_s": 173.885,
+     "state": "done",
+     "id": "0a880938-e4a5-44e8-b014-f82c43587f2c",
+     "submit_t": 133.684,
+     "post_s": 0.005
+    },
+    "st-27": {
+     "tier": "fast",
+     "arrival_s": 135.084,
+     "finish_s": 149.957,
+     "state": "done",
+     "id": "bdc443dd-3e39-4f96-b33a-ca4caf01b356",
+     "submit_t": 135.084,
+     "post_s": 0.004
+    },
+    "st-28": {
+     "tier": "fast",
+     "arrival_s": 140.231,
+     "finish_s": 154.936,
+     "state": "done",
+     "id": "135bc12e-d177-4676-a8dd-a6a577c62529",
+     "submit_t": 140.231,
+     "post_s": 0.004
+    },
+    "st-29": {
+     "tier": "batch",
+     "arrival_s": 143.84,
+     "finish_s": 197.267,
+     "state": "done",
+     "id": "2df0b8a5-a2e4-4e53-b6c7-d6586be844a2",
+     "submit_t": 143.84,
+     "post_s": 0.006
+    },
+    "st-30": {
+     "tier": "batch",
+     "arrival_s": 151.476,
+     "finish_s": 257.943,
+     "state": "done",
+     "id": "d30e212b-7686-4691-9460-96880c2e7432",
+     "submit_t": 151.476,
+     "post_s": 0.007
+    },
+    "st-31": {
+     "tier": "batch",
+     "arrival_s": 151.974,
+     "finish_s": 189.833,
+     "state": "done",
+     "id": "8f7af68a-daae-4fe6-b456-347f3635aab4",
+     "submit_t": 151.974,
+     "post_s": 0.006
+    },
+    "st-32": {
+     "tier": "fast",
+     "arrival_s": 163.441,
+     "finish_s": 181.108,
+     "state": "done",
+     "id": "2f5a2623-3e00-4923-9f77-2c44cbefff28",
+     "submit_t": 163.441,
+     "post_s": 0.005
+    },
+    "st-33": {
+     "tier": "batch",
+     "arrival_s": 188.653,
+     "finish_s": 209.598,
+     "state": "done",
+     "id": "1426bcb3-a67f-4884-8081-70aca847f81c",
+     "submit_t": 188.653,
+     "post_s": 0.006
+    },
+    "st-34": {
+     "tier": "fast",
+     "arrival_s": 197.089,
+     "finish_s": 222.167,
+     "state": "done",
+     "id": "9d1f9ec1-5cbf-430c-8ab1-03e0d3ea6eb3",
+     "submit_t": 197.089,
+     "post_s": 0.005
+    },
+    "st-35": {
+     "tier": "batch",
+     "arrival_s": 205.609,
+     "finish_s": 234.622,
+     "state": "done",
+     "id": "70ee3b8f-90ef-4b93-88eb-d6552f1e8448",
+     "submit_t": 205.609,
+     "post_s": 0.006
+    },
+    "st-36": {
+     "tier": "batch",
+     "arrival_s": 217.49,
+     "finish_s": 272.15,
+     "state": "done",
+     "id": "79ba252a-3925-4b17-b37a-b4421bfc278f",
+     "submit_t": 217.49,
+     "post_s": 0.008
+    },
+    "st-37": {
+     "tier": "batch",
+     "arrival_s": 218.115,
+     "finish_s": 236.664,
+     "state": "done",
+     "id": "a02b6f71-5e9a-4be2-9d68-ed296074abf7",
+     "submit_t": 218.115,
+     "post_s": 0.004
+    },
+    "st-38": {
+     "tier": "batch",
+     "arrival_s": 221.992,
+     "finish_s": 281.696,
+     "state": "done",
+     "id": "217a168e-d023-4c45-994b-6e93dc9f0f72",
+     "submit_t": 221.992,
+     "post_s": 0.007
+    },
+    "st-39": {
+     "tier": "fast",
+     "arrival_s": 222.51,
+     "finish_s": 251.296,
+     "state": "done",
+     "id": "8c38d8bf-75d5-48ac-a56a-f547b3f8f49b",
+     "submit_t": 222.51,
+     "post_s": 0.006
+    }
+   }
+  },
+  "burst": {
+   "metrics": {
+    "n_jobs": 56,
+    "n_done": 56,
+    "n_fast": 6,
+    "makespan_s": 425.5,
+    "gpu_hours": 0.2364,
+    "in_sla": 48,
+    "in_sla_per_gpu_hour": 203.1,
+    "fast_slowdown_p50": 1.0598916090295394,
+    "fast_slowdown_p95": 18.57561727855053,
+    "batch_max_wait_s": 407.547,
+    "mean_t_service_s": 20.1,
+    "sum_t_service_s": 1127.0,
+    "ratio_vs_reference": 1.7676
+   },
+   "reference_metrics": {
+    "n_jobs": 56,
+    "n_done": 56,
+    "n_fast": 6,
+    "makespan_s": 564.1,
+    "gpu_hours": 0.3134,
+    "in_sla": 36,
+    "in_sla_per_gpu_hour": 114.9,
+    "fast_slowdown_p50": 1.4191720517489386,
+    "fast_slowdown_p95": 1.9697734871084132,
+    "batch_max_wait_s": 564.08,
+    "mean_t_service_s": 20.1,
+    "sum_t_service_s": 1127.0
+   },
+   "errors": [],
+   "jobs": {
+    "bu-00": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 16.22,
+     "state": "done",
+     "id": "69fd7adb-7e4f-468e-84b6-5bc663ebe0b5",
+     "submit_t": 0.0,
+     "post_s": 0.004
+    },
+    "bu-01": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 9.932,
+     "state": "done",
+     "id": "e1e738be-5b23-440d-bead-6597edb8791c",
+     "submit_t": 0.005,
+     "post_s": 0.004
+    },
+    "bu-02": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 28.795,
+     "state": "done",
+     "id": "183c61be-b634-477d-a76e-d2e9232afaeb",
+     "submit_t": 0.009,
+     "post_s": 0.003
+    },
+    "bu-03": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 213.152,
+     "state": "done",
+     "id": "47aca224-32ec-4a45-aa10-de6894a59656",
+     "submit_t": 0.011,
+     "post_s": 0.006
+    },
+    "bu-04": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 43.388,
+     "state": "done",
+     "id": "573819cd-973c-458a-a058-c9d929ab7a33",
+     "submit_t": 0.018,
+     "post_s": 0.003
+    },
+    "bu-05": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 217.353,
+     "state": "done",
+     "id": "62698d53-ac04-4996-ae84-3a667e90b4e2",
+     "submit_t": 0.021,
+     "post_s": 0.005
+    },
+    "bu-06": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 160.773,
+     "state": "done",
+     "id": "a804dedd-1223-46c1-9c83-05bd0c6fe326",
+     "submit_t": 0.026,
+     "post_s": 0.004
+    },
+    "bu-07": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 66.621,
+     "state": "done",
+     "id": "81a1545e-d737-43e1-a380-076b745948a5",
+     "submit_t": 0.03,
+     "post_s": 0.003
+    },
+    "bu-08": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 231.79,
+     "state": "done",
+     "id": "c62c4dfe-bd1b-4070-9b2a-93e7cfa880df",
+     "submit_t": 0.033,
+     "post_s": 0.005
+    },
+    "bu-09": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 188.365,
+     "state": "done",
+     "id": "f5f24d5c-6a12-4f0a-a5d2-92043ade8c9f",
+     "submit_t": 0.038,
+     "post_s": 0.004
+    },
+    "bu-10": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 234.795,
+     "state": "done",
+     "id": "9b061f2e-a247-4280-b68f-c6e231984558",
+     "submit_t": 0.042,
+     "post_s": 0.005
+    },
+    "bu-11": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 260.675,
+     "state": "done",
+     "id": "b47f0376-e65e-4e96-9c5c-fafa738d7c3a",
+     "submit_t": 0.047,
+     "post_s": 0.008
+    },
+    "bu-12": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 114.37,
+     "state": "done",
+     "id": "65606952-24ec-4232-bdcd-54c87833d892",
+     "submit_t": 0.056,
+     "post_s": 0.004
+    },
+    "bu-13": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 251.639,
+     "state": "done",
+     "id": "ec67634e-745b-4f57-8172-820a0dbafcb2",
+     "submit_t": 0.06,
+     "post_s": 0.005
+    },
+    "bu-14": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 142.952,
+     "state": "done",
+     "id": "816e6ca7-3cfb-40af-aa38-3e01b34183ae",
+     "submit_t": 0.064,
+     "post_s": 0.004
+    },
+    "bu-15": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 36.27,
+     "state": "done",
+     "id": "4529b042-499a-4c08-bd7b-fbd7b07c25e0",
+     "submit_t": 0.068,
+     "post_s": 0.003
+    },
+    "bu-16": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 168.51,
+     "state": "done",
+     "id": "5899ed50-cb78-4fcd-bcd7-20b3d462058c",
+     "submit_t": 0.071,
+     "post_s": 0.004
+    },
+    "bu-17": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 268.364,
+     "state": "done",
+     "id": "e99b47f2-7a6c-4040-854b-23314d485e3b",
+     "submit_t": 0.075,
+     "post_s": 0.005
+    },
+    "bu-18": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 88.02,
+     "state": "done",
+     "id": "56bc6ebd-9b46-492e-ac01-c7bda5e092dc",
+     "submit_t": 0.08,
+     "post_s": 0.003
+    },
+    "bu-19": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 109.973,
+     "state": "done",
+     "id": "7a21ddbd-b6dc-4a91-b65c-04f542954a69",
+     "submit_t": 0.083,
+     "post_s": 0.003
+    },
+    "bu-20": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 284.17,
+     "state": "done",
+     "id": "e008459b-b38f-4943-a619-869115c4f5e8",
+     "submit_t": 0.087,
+     "post_s": 0.006
+    },
+    "bu-21": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 290.94,
+     "state": "done",
+     "id": "18a8568b-4b6f-4159-9057-3c1a29e1ab82",
+     "submit_t": 0.093,
+     "post_s": 0.007
+    },
+    "bu-22": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 55.982,
+     "state": "done",
+     "id": "a346aa77-db72-46d8-8a51-14ad271e3d7d",
+     "submit_t": 0.1,
+     "post_s": 0.003
+    },
+    "bu-23": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 25.426,
+     "state": "done",
+     "id": "b1485491-1220-4938-8305-8a72454675cc",
+     "submit_t": 0.103,
+     "post_s": 0.003
+    },
+    "bu-24": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 125.433,
+     "state": "done",
+     "id": "a3dc3aea-b1ad-4676-b1d7-3262446dc067",
+     "submit_t": 0.106,
+     "post_s": 0.004
+    },
+    "bu-25": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 155.586,
+     "state": "done",
+     "id": "44f053ed-d082-49e0-8fe3-cb931c6ad77a",
+     "submit_t": 0.11,
+     "post_s": 0.004
+    },
+    "bu-26": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 173.616,
+     "state": "done",
+     "id": "146920ff-49c2-478a-bf42-e8ef615f80a3",
+     "submit_t": 0.114,
+     "post_s": 0.004
+    },
+    "bu-27": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 304.48,
+     "state": "done",
+     "id": "574aa2f3-0cdd-47b0-ba34-0250377c1b44",
+     "submit_t": 0.118,
+     "post_s": 0.005
+    },
+    "bu-28": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 311.188,
+     "state": "done",
+     "id": "ed2306e4-0278-4438-b759-8fda45bdf37b",
+     "submit_t": 0.123,
+     "post_s": 0.006
+    },
+    "bu-29": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 75.136,
+     "state": "done",
+     "id": "c3896f6c-7db4-4383-8fb1-1201c0cbce0b",
+     "submit_t": 0.129,
+     "post_s": 0.003
+    },
+    "bu-30": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 319.129,
+     "state": "done",
+     "id": "880c0e67-2a27-4eed-af8b-f5ed167e7a4c",
+     "submit_t": 0.132,
+     "post_s": 0.004
+    },
+    "bu-31": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 147.852,
+     "state": "done",
+     "id": "efe7def1-8197-4bf5-b713-5d780fde1541",
+     "submit_t": 0.137,
+     "post_s": 0.004
+    },
+    "bu-32": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 45.864,
+     "state": "done",
+     "id": "70a7eb3a-8cd8-4583-ac06-fae0f529272d",
+     "submit_t": 0.141,
+     "post_s": 0.003
+    },
+    "bu-33": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 75.986,
+     "state": "done",
+     "id": "ac63cea9-1a1c-4770-aa71-5cc1019c4b20",
+     "submit_t": 0.144,
+     "post_s": 0.004
+    },
+    "bu-34": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 15.372,
+     "state": "done",
+     "id": "1424cce6-2204-4f7b-ba11-8a88e51f345e",
+     "submit_t": 0.148,
+     "post_s": 0.003
+    },
+    "bu-35": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 99.945,
+     "state": "done",
+     "id": "9a243b3b-f600-49cb-a151-aa310d7939ca",
+     "submit_t": 0.15,
+     "post_s": 0.006
+    },
+    "bu-36": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 333.189,
+     "state": "done",
+     "id": "91bbc77e-e12a-4c5f-9df8-1bf489b5970b",
+     "submit_t": 0.156,
+     "post_s": 0.007
+    },
+    "bu-37": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 344.29,
+     "state": "done",
+     "id": "947514d0-dd84-47e2-9120-7057f54df4cc",
+     "submit_t": 0.163,
+     "post_s": 0.007
+    },
+    "bu-38": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 369.233,
+     "state": "done",
+     "id": "22915817-c4ae-4aea-a3d1-e8fb0f5b1a17",
+     "submit_t": 0.17,
+     "post_s": 0.008
+    },
+    "bu-39": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 362.962,
+     "state": "done",
+     "id": "e45c7478-a760-4842-a707-ddb2b4b3844a",
+     "submit_t": 0.178,
+     "post_s": 0.005
+    },
+    "bu-40": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 52.965,
+     "state": "done",
+     "id": "fdc63f5f-9619-4a8d-865a-889aa152790b",
+     "submit_t": 0.183,
+     "post_s": 0.003
+    },
+    "bu-41": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 63.67,
+     "state": "done",
+     "id": "debffea1-41b7-44f7-bd33-dac9cc826deb",
+     "submit_t": 0.186,
+     "post_s": 0.003
+    },
+    "bu-42": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 128.996,
+     "state": "done",
+     "id": "d38d31b0-7034-4762-841a-239bd3b0263e",
+     "submit_t": 0.189,
+     "post_s": 0.004
+    },
+    "bu-43": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 390.334,
+     "state": "done",
+     "id": "aa2a655f-2a1a-43ce-b8e6-3175394da9ac",
+     "submit_t": 0.193,
+     "post_s": 0.007
+    },
+    "bu-44": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 390.579,
+     "state": "done",
+     "id": "8eda751a-7988-4df5-a8da-7016bc7471b6",
+     "submit_t": 0.2,
+     "post_s": 0.005
+    },
+    "bu-45": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 22.665,
+     "state": "done",
+     "id": "69853174-8162-4537-bfd9-78b1493a2f64",
+     "submit_t": 0.205,
+     "post_s": 0.003
+    },
+    "bu-46": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 185.571,
+     "state": "done",
+     "id": "8648a77c-6ca7-46fe-9ac1-caed9b25234a",
+     "submit_t": 0.208,
+     "post_s": 0.005
+    },
+    "bu-47": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 99.398,
+     "state": "done",
+     "id": "c03e7a4c-ec6d-413f-8979-e1328024b1dd",
+     "submit_t": 0.212,
+     "post_s": 0.003
+    },
+    "bu-48": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 407.547,
+     "state": "done",
+     "id": "3f459282-848a-4d0b-a7ba-9b62cf20b6bb",
+     "submit_t": 0.216,
+     "post_s": 0.005
+    },
+    "bu-49": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 407.045,
+     "state": "done",
+     "id": "a02b6c1c-caf8-4778-89c9-d88595306999",
+     "submit_t": 0.221,
+     "post_s": 0.004
+    },
+    "bf-00": {
+     "tier": "fast",
+     "arrival_s": 25.0,
+     "finish_s": 34.815,
+     "state": "done",
+     "id": "03d2fb73-349b-4d2b-ae0a-6970831381fc",
+     "submit_t": 25.0,
+     "post_s": 0.006
+    },
+    "bf-01": {
+     "tier": "fast",
+     "arrival_s": 75.0,
+     "finish_s": 89.206,
+     "state": "done",
+     "id": "461958ba-0bfb-4b9f-bd6d-2c010c7eaa5e",
+     "submit_t": 75.0,
+     "post_s": 0.006
+    },
+    "bf-02": {
+     "tier": "fast",
+     "arrival_s": 125.0,
+     "finish_s": 132.23,
+     "state": "done",
+     "id": "20bdefc4-2216-450e-a896-5dcd5409e461",
+     "submit_t": 125.0,
+     "post_s": 0.004
+    },
+    "bf-03": {
+     "tier": "fast",
+     "arrival_s": 175.0,
+     "finish_s": 200.559,
+     "state": "done",
+     "id": "3e6d02af-d944-4155-acc4-b272fd93151d",
+     "submit_t": 175.0,
+     "post_s": 0.006
+    },
+    "bf-04": {
+     "tier": "fast",
+     "arrival_s": 225.0,
+     "finish_s": 425.458,
+     "state": "done",
+     "id": "15240586-97c3-47a4-b9e4-fbcb8403e6c9",
+     "submit_t": 225.0,
+     "post_s": 0.007
+    },
+    "bf-05": {
+     "tier": "fast",
+     "arrival_s": 275.0,
+     "finish_s": 412.108,
+     "state": "done",
+     "id": "5be0c763-7858-4193-bba1-7b16a8770abd",
+     "submit_t": 275.0,
+     "post_s": 0.004
+    }
+   }
+  },
+  "hetero": {
+   "metrics": {
+    "n_jobs": 30,
+    "n_done": 30,
+    "n_fast": 9,
+    "makespan_s": 354.2,
+    "gpu_hours": 0.1968,
+    "in_sla": 30,
+    "in_sla_per_gpu_hour": 152.5,
+    "fast_slowdown_p50": 1.0635398230088497,
+    "fast_slowdown_p95": 2.6660567539804823,
+    "batch_max_wait_s": 165.64200000000002,
+    "mean_t_service_s": 26.3,
+    "sum_t_service_s": 789.2,
+    "ratio_vs_reference": 1.1868
+   },
+   "reference_metrics": {
+    "n_jobs": 30,
+    "n_done": 30,
+    "n_fast": 9,
+    "makespan_s": 420.2,
+    "gpu_hours": 0.2334,
+    "in_sla": 30,
+    "in_sla_per_gpu_hour": 128.5,
+    "fast_slowdown_p50": 1.869531928987875,
+    "fast_slowdown_p95": 4.029111976654749,
+    "batch_max_wait_s": 188.46383926126944,
+    "mean_t_service_s": 26.3,
+    "sum_t_service_s": 789.2
+   },
+   "errors": [],
+   "jobs": {
+    "he-00": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 17.057,
+     "state": "done",
+     "id": "b96830ea-f06b-41c2-8770-60a0adab76be",
+     "submit_t": 0.0,
+     "post_s": 0.004
+    },
+    "he-01": {
+     "tier": "batch",
+     "arrival_s": 6.77,
+     "finish_s": 20.92,
+     "state": "done",
+     "id": "0ca25717-83ba-41e3-8c61-ba191b77232b",
+     "submit_t": 6.77,
+     "post_s": 0.004
+    },
+    "he-02": {
+     "tier": "batch",
+     "arrival_s": 7.758,
+     "finish_s": 85.217,
+     "state": "done",
+     "id": "1d26c471-2097-45d9-ab5a-ffc05c74cc32",
+     "submit_t": 7.758,
+     "post_s": 0.01
+    },
+    "he-03": {
+     "tier": "batch",
+     "arrival_s": 12.917,
+     "finish_s": 22.306,
+     "state": "done",
+     "id": "043f7fba-903a-4819-a193-d47048c6f70e",
+     "submit_t": 12.917,
+     "post_s": 0.004
+    },
+    "he-04": {
+     "tier": "fast",
+     "arrival_s": 26.068,
+     "finish_s": 43.761,
+     "state": "done",
+     "id": "55cae1ed-f7ff-43c5-a815-4e02418c6c8a",
+     "submit_t": 26.068,
+     "post_s": 0.006
+    },
+    "he-05": {
+     "tier": "batch",
+     "arrival_s": 33.11,
+     "finish_s": 50.949,
+     "state": "done",
+     "id": "38fb523f-1328-4712-b89a-12cbef114b1e",
+     "submit_t": 33.11,
+     "post_s": 0.006
+    },
+    "he-06": {
+     "tier": "batch",
+     "arrival_s": 34.246,
+     "finish_s": 102.784,
+     "state": "done",
+     "id": "54e8f2f7-5590-4d30-914b-dc25ea689fde",
+     "submit_t": 34.246,
+     "post_s": 0.005
+    },
+    "he-07": {
+     "tier": "batch",
+     "arrival_s": 58.466,
+     "finish_s": 102.841,
+     "state": "done",
+     "id": "51ee4623-ba9e-4aa7-bf4d-7f4e0448ab53",
+     "submit_t": 58.466,
+     "post_s": 0.004
+    },
+    "he-08": {
+     "tier": "fast",
+     "arrival_s": 58.975,
+     "finish_s": 94.87,
+     "state": "done",
+     "id": "d9015f4b-a202-46f4-9f56-2719e13fd517",
+     "submit_t": 58.975,
+     "post_s": 0.003
+    },
+    "he-09": {
+     "tier": "batch",
+     "arrival_s": 75.216,
+     "finish_s": 122.183,
+     "state": "done",
+     "id": "5c25c4bb-3f76-46fe-86dd-4026e43d4202",
+     "submit_t": 75.216,
+     "post_s": 0.004
+    },
+    "he-10": {
+     "tier": "batch",
+     "arrival_s": 107.225,
+     "finish_s": 115.887,
+     "state": "done",
+     "id": "65dab493-d8bd-4613-84c6-de7ca04f75cd",
+     "submit_t": 107.225,
+     "post_s": 0.005
+    },
+    "he-11": {
+     "tier": "fast",
+     "arrival_s": 119.417,
+     "finish_s": 168.459,
+     "state": "done",
+     "id": "82230e46-617f-4a12-9906-727b7377b5de",
+     "submit_t": 119.417,
+     "post_s": 0.008
+    },
+    "he-12": {
+     "tier": "batch",
+     "arrival_s": 144.989,
+     "finish_s": 212.726,
+     "state": "done",
+     "id": "5f658324-fc1c-4107-be9f-48c5498553fa",
+     "submit_t": 144.989,
+     "post_s": 0.006
+    },
+    "he-13": {
+     "tier": "batch",
+     "arrival_s": 151.627,
+     "finish_s": 223.05,
+     "state": "done",
+     "id": "82f4d3fe-bc26-4664-8e6c-0c25f2295ae6",
+     "submit_t": 151.627,
+     "post_s": 0.005
+    },
+    "he-14": {
+     "tier": "batch",
+     "arrival_s": 153.797,
+     "finish_s": 319.439,
+     "state": "done",
+     "id": "3fb80943-fe89-43ee-b622-7f5a86e57e13",
+     "submit_t": 153.797,
+     "post_s": 0.01
+    },
+    "he-15": {
+     "tier": "fast",
+     "arrival_s": 159.401,
+     "finish_s": 195.455,
+     "state": "done",
+     "id": "7c13435f-66c3-4770-86c9-5938b8ddd300",
+     "submit_t": 159.401,
+     "post_s": 0.006
+    },
+    "he-16": {
+     "tier": "batch",
+     "arrival_s": 171.151,
+     "finish_s": 247.878,
+     "state": "done",
+     "id": "aa395cf3-f73f-46fb-adba-8c39b06edf91",
+     "submit_t": 171.151,
+     "post_s": 0.004
+    },
+    "he-17": {
+     "tier": "batch",
+     "arrival_s": 183.981,
+     "finish_s": 255.261,
+     "state": "done",
+     "id": "ad418326-1c6f-4270-9933-043deca4f452",
+     "submit_t": 183.981,
+     "post_s": 0.005
+    },
+    "he-18": {
+     "tier": "fast",
+     "arrival_s": 188.234,
+     "finish_s": 214.423,
+     "state": "done",
+     "id": "b97be44d-aba5-4e88-b731-73cbc86bbf97",
+     "submit_t": 188.234,
+     "post_s": 0.005
+    },
+    "he-19": {
+     "tier": "batch",
+     "arrival_s": 214.031,
+     "finish_s": 226.914,
+     "state": "done",
+     "id": "c2188f7c-301e-4eae-b122-60d9f11b5661",
+     "submit_t": 214.031,
+     "post_s": 0.004
+    },
+    "he-20": {
+     "tier": "batch",
+     "arrival_s": 214.345,
+     "finish_s": 241.899,
+     "state": "done",
+     "id": "a96e8a68-dbf9-4c87-8cd4-4a74d08aea37",
+     "submit_t": 214.345,
+     "post_s": 0.004
+    },
+    "he-21": {
+     "tier": "fast",
+     "arrival_s": 220.349,
+     "finish_s": 234.315,
+     "state": "done",
+     "id": "941f3cd8-db94-4387-8ff9-dee844d0ff02",
+     "submit_t": 220.349,
+     "post_s": 0.005
+    },
+    "he-22": {
+     "tier": "batch",
+     "arrival_s": 220.702,
+     "finish_s": 236.189,
+     "state": "done",
+     "id": "81130bf6-fd8e-47fc-8435-85cb3e572d7b",
+     "submit_t": 220.702,
+     "post_s": 0.003
+    },
+    "he-23": {
+     "tier": "fast",
+     "arrival_s": 224.589,
+     "finish_s": 231.415,
+     "state": "done",
+     "id": "438e8821-7bcb-4998-89e5-b43afc4d8eba",
+     "submit_t": 224.589,
+     "post_s": 0.003
+    },
+    "he-24": {
+     "tier": "batch",
+     "arrival_s": 264.376,
+     "finish_s": 280.723,
+     "state": "done",
+     "id": "3f6da97f-2155-4792-90fa-03397866cf66",
+     "submit_t": 264.376,
+     "post_s": 0.009
+    },
+    "he-25": {
+     "tier": "batch",
+     "arrival_s": 265.476,
+     "finish_s": 284.219,
+     "state": "done",
+     "id": "33f631c3-bf82-47c7-aa75-101db098c810",
+     "submit_t": 265.476,
+     "post_s": 0.003
+    },
+    "he-26": {
+     "tier": "batch",
+     "arrival_s": 302.676,
+     "finish_s": 347.875,
+     "state": "done",
+     "id": "da2143a8-b3be-449f-88e2-6779ccfdae44",
+     "submit_t": 302.676,
+     "post_s": 0.006
+    },
+    "he-27": {
+     "tier": "fast",
+     "arrival_s": 323.326,
+     "finish_s": 346.553,
+     "state": "done",
+     "id": "074c6fb5-0825-4c82-a23f-46e140991faf",
+     "submit_t": 323.326,
+     "post_s": 0.01
+    },
+    "he-28": {
+     "tier": "batch",
+     "arrival_s": 333.547,
+     "finish_s": 350.431,
+     "state": "done",
+     "id": "d4e255c3-2524-4639-87b9-4337dedc5b56",
+     "submit_t": 333.547,
+     "post_s": 0.003
+    },
+    "he-29": {
+     "tier": "fast",
+     "arrival_s": 334.052,
+     "finish_s": 354.187,
+     "state": "done",
+     "id": "968dd4ba-1c31-4a60-be5a-396141fff168",
+     "submit_t": 334.052,
+     "post_s": 0.004
+    }
+   }
+  },
+  "tiny": {
+   "metrics": {
+    "n_jobs": 60,
+    "n_done": 60,
+    "n_fast": 12,
+    "makespan_s": 278.8,
+    "gpu_hours": 0.1549,
+    "in_sla": 60,
+    "in_sla_per_gpu_hour": 387.4,
+    "fast_slowdown_p50": 1.0161980921004097,
+    "fast_slowdown_p95": 1.3655484477322337,
+    "batch_max_wait_s": 197.675,
+    "mean_t_service_s": 11.7,
+    "sum_t_service_s": 704.0,
+    "ratio_vs_reference": 1.2794
+   },
+   "reference_metrics": {
+    "n_jobs": 60,
+    "n_done": 60,
+    "n_fast": 12,
+    "makespan_s": 356.7,
+    "gpu_hours": 0.1982,
+    "in_sla": 60,
+    "in_sla_per_gpu_hour": 302.8,
+    "fast_slowdown_p50": 1.293940062230118,
+    "fast_slowdown_p95": 1.9726903577050916,
+    "batch_max_wait_s": 208.2511891824583,
+    "mean_t_service_s": 11.7,
+    "sum_t_service_s": 704.0
+   },
+   "errors": [],
+   "jobs": {
+    "ti-00": {
+     "tier": "batch",
+     "arrival_s": 0.0,
+     "finish_s": 5.32,
+     "state": "done",
+     "id": "dea2a605-e7da-4799-bd82-ce69e468d1cd",
+     "submit_t": 0.0,
+     "post_s": 0.003
+    },
+    "ti-01": {
+     "tier": "fast",
+     "arrival_s": 3.454,
+     "finish_s": 10.465,
+     "state": "done",
+     "id": "fa39d4b0-10ce-4f5d-989d-edb05cf5648f",
+     "submit_t": 3.454,
+     "post_s": 0.003
+    },
+    "ti-02": {
+     "tier": "batch",
+     "arrival_s": 3.747,
+     "finish_s": 10.958,
+     "state": "done",
+     "id": "cb2fda47-1bd5-4f52-b1cc-ee87dc2b8aad",
+     "submit_t": 3.747,
+     "post_s": 0.004
+    },
+    "ti-03": {
+     "tier": "batch",
+     "arrival_s": 4.786,
+     "finish_s": 16.947,
+     "state": "done",
+     "id": "2a824a64-3ca1-4143-adac-935a75a2724c",
+     "submit_t": 4.786,
+     "post_s": 0.004
+    },
+    "ti-04": {
+     "tier": "batch",
+     "arrival_s": 5.069,
+     "finish_s": 24.969,
+     "state": "done",
+     "id": "2420f7c5-034c-405c-8b7b-f0bfe8cf5cca",
+     "submit_t": 5.069,
+     "post_s": 0.004
+    },
+    "ti-05": {
+     "tier": "batch",
+     "arrival_s": 10.509,
+     "finish_s": 17.135,
+     "state": "done",
+     "id": "a6c63199-91d8-442a-a528-e9610f497267",
+     "submit_t": 10.509,
+     "post_s": 0.004
+    },
+    "ti-06": {
+     "tier": "batch",
+     "arrival_s": 17.749,
+     "finish_s": 32.317,
+     "state": "done",
+     "id": "5a9ce99a-652d-4491-bb8f-85a85a136633",
+     "submit_t": 17.749,
+     "post_s": 0.004
+    },
+    "ti-07": {
+     "tier": "batch",
+     "arrival_s": 25.295,
+     "finish_s": 32.821,
+     "state": "done",
+     "id": "18af2d52-e9ed-4b0a-8251-ee4385bd18fa",
+     "submit_t": 25.295,
+     "post_s": 0.003
+    },
+    "ti-08": {
+     "tier": "batch",
+     "arrival_s": 29.37,
+     "finish_s": 37.307,
+     "state": "done",
+     "id": "e63b738e-67c4-426b-a26b-a1ad466e160b",
+     "submit_t": 29.37,
+     "post_s": 0.003
+    },
+    "ti-09": {
+     "tier": "batch",
+     "arrival_s": 31.884,
+     "finish_s": 41.373,
+     "state": "done",
+     "id": "1691accb-5906-4a21-8483-537fe99dbd91",
+     "submit_t": 31.884,
+     "post_s": 0.003
+    },
+    "ti-10": {
+     "tier": "batch",
+     "arrival_s": 32.072,
+     "finish_s": 220.665,
+     "state": "done",
+     "id": "2cb4cd1d-f1d1-4a36-b9c2-40da3bc5bc5c",
+     "submit_t": 32.072,
+     "post_s": 0.004
+    },
+    "ti-11": {
+     "tier": "batch",
+     "arrival_s": 33.999,
+     "finish_s": 45.502,
+     "state": "done",
+     "id": "e6772f9b-21fa-44c4-ba56-12317b3cc76b",
+     "submit_t": 33.999,
+     "post_s": 0.004
+    },
+    "ti-12": {
+     "tier": "fast",
+     "arrival_s": 38.192,
+     "finish_s": 56.371,
+     "state": "done",
+     "id": "f4bcfc72-bcfd-4fca-8dce-4a4a9a9a239c",
+     "submit_t": 38.192,
+     "post_s": 0.004
+    },
+    "ti-13": {
+     "tier": "batch",
+     "arrival_s": 42.33,
+     "finish_s": 228.82,
+     "state": "done",
+     "id": "8a6d6eff-3326-4f1f-93d6-1d852777c696",
+     "submit_t": 42.33,
+     "post_s": 0.004
+    },
+    "ti-14": {
+     "tier": "batch",
+     "arrival_s": 42.409,
+     "finish_s": 51.525,
+     "state": "done",
+     "id": "922e72b4-6a5d-41e1-b66e-afd5b6d7d192",
+     "submit_t": 42.409,
+     "post_s": 0.003
+    },
+    "ti-15": {
+     "tier": "batch",
+     "arrival_s": 42.433,
+     "finish_s": 209.491,
+     "state": "done",
+     "id": "1433c046-6677-4a3b-9bc4-35460ef460ca",
+     "submit_t": 42.433,
+     "post_s": 0.003
+    },
+    "ti-16": {
+     "tier": "batch",
+     "arrival_s": 42.704,
+     "finish_s": 58.055,
+     "state": "done",
+     "id": "522f9fb6-4905-4854-8f9a-86c51cbd1d90",
+     "submit_t": 42.704,
+     "post_s": 0.004
+    },
+    "ti-17": {
+     "tier": "batch",
+     "arrival_s": 50.276,
+     "finish_s": 195.105,
+     "state": "done",
+     "id": "29f71cae-98cd-4aa9-a290-0da609d132a3",
+     "submit_t": 50.276,
+     "post_s": 0.004
+    },
+    "ti-18": {
+     "tier": "batch",
+     "arrival_s": 50.63,
+     "finish_s": 248.305,
+     "state": "done",
+     "id": "33710ab8-95ed-465f-8b50-9f8565de8960",
+     "submit_t": 50.63,
+     "post_s": 0.004
+    },
+    "ti-19": {
+     "tier": "batch",
+     "arrival_s": 52.081,
+     "finish_s": 61.147,
+     "state": "done",
+     "id": "4345e2d6-be6b-4dc6-a945-140a37652c29",
+     "submit_t": 52.081,
+     "post_s": 0.003
+    },
+    "ti-20": {
+     "tier": "batch",
+     "arrival_s": 53.976,
+     "finish_s": 63.739,
+     "state": "done",
+     "id": "c9f36b52-cf11-455b-8ef6-a45652f42db8",
+     "submit_t": 53.976,
+     "post_s": 0.004
+    },
+    "ti-21": {
+     "tier": "batch",
+     "arrival_s": 60.288,
+     "finish_s": 66.769,
+     "state": "done",
+     "id": "7277c529-420e-41dd-98c7-8fee9f146ebb",
+     "submit_t": 60.288,
+     "post_s": 0.004
+    },
+    "ti-22": {
+     "tier": "batch",
+     "arrival_s": 60.716,
+     "finish_s": 85.259,
+     "state": "done",
+     "id": "77c7e83a-7731-48a7-8628-06c83deb97ae",
+     "submit_t": 60.716,
+     "post_s": 0.004
+    },
+    "ti-23": {
+     "tier": "batch",
+     "arrival_s": 61.605,
+     "finish_s": 69.85,
+     "state": "done",
+     "id": "9a0159b8-fa5c-45db-9eaa-ae7c1d03d367",
+     "submit_t": 61.605,
+     "post_s": 0.003
+    },
+    "ti-24": {
+     "tier": "batch",
+     "arrival_s": 65.941,
+     "finish_s": 71.809,
+     "state": "done",
+     "id": "ac416443-7466-49ee-9a12-8cce3022ea65",
+     "submit_t": 65.941,
+     "post_s": 0.003
+    },
+    "ti-25": {
+     "tier": "batch",
+     "arrival_s": 66.204,
+     "finish_s": 244.959,
+     "state": "done",
+     "id": "24de29a6-e14e-4464-b45e-3064d47e8365",
+     "submit_t": 66.204,
+     "post_s": 0.004
+    },
+    "ti-26": {
+     "tier": "batch",
+     "arrival_s": 66.731,
+     "finish_s": 212.925,
+     "state": "done",
+     "id": "f96bfd95-4c40-4365-a7aa-018d96c8a3bf",
+     "submit_t": 66.731,
+     "post_s": 0.005
+    },
+    "ti-27": {
+     "tier": "batch",
+     "arrival_s": 66.805,
+     "finish_s": 82.743,
+     "state": "done",
+     "id": "df508ea2-c1f4-4724-a21c-2dd8d008c551",
+     "submit_t": 66.806,
+     "post_s": 0.004
+    },
+    "ti-28": {
+     "tier": "batch",
+     "arrival_s": 76.122,
+     "finish_s": 263.401,
+     "state": "done",
+     "id": "6ca20c91-5a5e-44c4-937d-f3045c6158c9",
+     "submit_t": 76.122,
+     "post_s": 0.003
+    },
+    "ti-29": {
+     "tier": "batch",
+     "arrival_s": 76.901,
+     "finish_s": 94.373,
+     "state": "done",
+     "id": "3915b21d-54a5-47fe-9fd0-1143c94664d8",
+     "submit_t": 76.901,
+     "post_s": 0.004
+    },
+    "ti-30": {
+     "tier": "fast",
+     "arrival_s": 78.943,
+     "finish_s": 89.657,
+     "state": "done",
+     "id": "daf604d4-bc0a-4aa4-8b1a-8e0f2d6d39fc",
+     "submit_t": 78.943,
+     "post_s": 0.009
+    },
+    "ti-31": {
+     "tier": "fast",
+     "arrival_s": 80.341,
+     "finish_s": 100.893,
+     "state": "done",
+     "id": "9321626a-056b-4cd3-a56f-f914a569477e",
+     "submit_t": 80.341,
+     "post_s": 0.004
+    },
+    "ti-32": {
+     "tier": "fast",
+     "arrival_s": 92.052,
+     "finish_s": 99.442,
+     "state": "done",
+     "id": "0315b88c-8052-4b6e-922a-464496f5869c",
+     "submit_t": 92.052,
+     "post_s": 0.003
+    },
+    "ti-33": {
+     "tier": "batch",
+     "arrival_s": 95.704,
+     "finish_s": 231.702,
+     "state": "done",
+     "id": "2c0958e7-ddf4-4a82-8fb7-52312feef550",
+     "submit_t": 95.704,
+     "post_s": 0.003
+    },
+    "ti-34": {
+     "tier": "batch",
+     "arrival_s": 98.4,
+     "finish_s": 114.431,
+     "state": "done",
+     "id": "7ffc0135-5836-4f55-a2a4-1b118b569ae3",
+     "submit_t": 98.4,
+     "post_s": 0.003
+    },
+    "ti-35": {
+     "tier": "fast",
+     "arrival_s": 100.372,
+     "finish_s": 111.415,
+     "state": "done",
+     "id": "41ae6096-be90-430b-8bea-3fdd8c532e55",
+     "submit_t": 100.372,
+     "post_s": 0.003
+    },
+    "ti-36": {
+     "tier": "batch",
+     "arrival_s": 101.287,
+     "finish_s": 134.451,
+     "state": "done",
+     "id": "10587391-8783-42a3-95ca-b05e208a25e9",
+     "submit_t": 101.287,
+     "post_s": 0.004
+    },
+    "ti-37": {
+     "tier": "batch",
+     "arrival_s": 106.648,
+     "finish_s": 185.638,
+     "state": "done",
+     "id": "becff5c5-72ed-4f1b-9034-9c6d5fe8974f",
+     "submit_t": 106.648,
+     "post_s": 0.004
+    },
+    "ti-38": {
+     "tier": "batch",
+     "arrival_s": 106.967,
+     "finish_s": 278.794,
+     "state": "done",
+     "id": "0bb048ec-7cf6-4d7a-9826-753cc1c19ff3",
+     "submit_t": 106.967,
+     "post_s": 0.005
+    },
+    "ti-39": {
+     "tier": "batch",
+     "arrival_s": 109.819,
+     "finish_s": 217.561,
+     "state": "done",
+     "id": "f30fa4bd-ef09-4d35-968e-dc6fac671d26",
+     "submit_t": 109.819,
+     "post_s": 0.004
+    },
+    "ti-40": {
+     "tier": "fast",
+     "arrival_s": 110.844,
+     "finish_s": 124.318,
+     "state": "done",
+     "id": "b0529905-5ba1-4c00-bbbb-428183c1a533",
+     "submit_t": 110.844,
+     "post_s": 0.004
+    },
+    "ti-41": {
+     "tier": "batch",
+     "arrival_s": 111.792,
+     "finish_s": 140.09,
+     "state": "done",
+     "id": "76e4647f-7fc1-4da4-9686-0edda659a7f6",
+     "submit_t": 111.792,
+     "post_s": 0.003
+    },
+    "ti-42": {
+     "tier": "fast",
+     "arrival_s": 113.566,
+     "finish_s": 118.871,
+     "state": "done",
+     "id": "ae34bd9d-4924-4bec-9a62-7dc975a7f565",
+     "submit_t": 113.566,
+     "post_s": 0.003
+    },
+    "ti-43": {
+     "tier": "batch",
+     "arrival_s": 114.181,
+     "finish_s": 129.475,
+     "state": "done",
+     "id": "f9bb2cc0-79db-4910-b441-cd9680b18a60",
+     "submit_t": 114.181,
+     "post_s": 0.003
+    },
+    "ti-44": {
+     "tier": "batch",
+     "arrival_s": 116.809,
+     "finish_s": 160.075,
+     "state": "done",
+     "id": "9c35cf4a-5a2d-4e3f-8ff8-3d0cf17748cc",
+     "submit_t": 116.809,
+     "post_s": 0.004
+    },
+    "ti-45": {
+     "tier": "fast",
+     "arrival_s": 117.025,
+     "finish_s": 127.851,
+     "state": "done",
+     "id": "1365f7a9-194f-4ce3-98ac-93df19615fb2",
+     "submit_t": 117.025,
+     "post_s": 0.003
+    },
+    "ti-46": {
+     "tier": "batch",
+     "arrival_s": 117.08,
+     "finish_s": 258.463,
+     "state": "done",
+     "id": "b96eec14-6e4f-4ff6-a3ff-003b5a01aa9d",
+     "submit_t": 117.08,
+     "post_s": 0.004
+    },
+    "ti-47": {
+     "tier": "batch",
+     "arrival_s": 117.527,
+     "finish_s": 144.968,
+     "state": "done",
+     "id": "0f0514a5-35f7-4727-84d7-1c0bda3299a2",
+     "submit_t": 117.527,
+     "post_s": 0.003
+    },
+    "ti-48": {
+     "tier": "batch",
+     "arrival_s": 117.804,
+     "finish_s": 205.029,
+     "state": "done",
+     "id": "2b7d7516-b765-4314-91a1-af0e2cc7f5be",
+     "submit_t": 117.804,
+     "post_s": 0.006
+    },
+    "ti-49": {
+     "tier": "batch",
+     "arrival_s": 123.98,
+     "finish_s": 188.193,
+     "state": "done",
+     "id": "2095f417-2291-4c4d-a509-cff5aaa92c78",
+     "submit_t": 123.98,
+     "post_s": 0.004
+    },
+    "ti-50": {
+     "tier": "batch",
+     "arrival_s": 126.075,
+     "finish_s": 133.084,
+     "state": "done",
+     "id": "61a8f87c-fbb8-4021-ba3a-232e97beb591",
+     "submit_t": 126.075,
+     "post_s": 0.003
+    },
+    "ti-51": {
+     "tier": "fast",
+     "arrival_s": 129.406,
+     "finish_s": 139.571,
+     "state": "done",
+     "id": "730596e5-c738-44c3-8294-68ecd8681b17",
+     "submit_t": 129.406,
+     "post_s": 0.004
+    },
+    "ti-52": {
+     "tier": "batch",
+     "arrival_s": 133.835,
+     "finish_s": 274.684,
+     "state": "done",
+     "id": "f659613a-2781-4812-8399-051f9a762c2d",
+     "submit_t": 133.835,
+     "post_s": 0.004
+    },
+    "ti-53": {
+     "tier": "batch",
+     "arrival_s": 134.365,
+     "finish_s": 145.914,
+     "state": "done",
+     "id": "549cf881-a0f9-43ba-b352-588e1ee99aa7",
+     "submit_t": 134.365,
+     "post_s": 0.004
+    },
+    "ti-54": {
+     "tier": "batch",
+     "arrival_s": 143.232,
+     "finish_s": 181.423,
+     "state": "done",
+     "id": "cb10e14d-5e27-4e9e-a432-0a6e5cf3cf90",
+     "submit_t": 143.232,
+     "post_s": 0.004
+    },
+    "ti-55": {
+     "tier": "batch",
+     "arrival_s": 144.655,
+     "finish_s": 150.656,
+     "state": "done",
+     "id": "51115114-9957-470e-88ac-2766047eb086",
+     "submit_t": 144.655,
+     "post_s": 0.004
+    },
+    "ti-56": {
+     "tier": "batch",
+     "arrival_s": 146.463,
+     "finish_s": 197.381,
+     "state": "done",
+     "id": "ae9c0cb9-15a7-4c67-b2f0-109d4284c526",
+     "submit_t": 146.463,
+     "post_s": 0.003
+    },
+    "ti-57": {
+     "tier": "batch",
+     "arrival_s": 148.429,
+     "finish_s": 164.137,
+     "state": "done",
+     "id": "f430f8ac-cbf1-42ad-b3d0-66184ce88094",
+     "submit_t": 148.429,
+     "post_s": 0.003
+    },
+    "ti-58": {
+     "tier": "fast",
+     "arrival_s": 151.915,
+     "finish_s": 171.664,
+     "state": "done",
+     "id": "a41bfcbf-78e6-42c9-bb99-f4c601f36ab3",
+     "submit_t": 151.915,
+     "post_s": 0.003
+    },
+    "ti-59": {
+     "tier": "fast",
+     "arrival_s": 156.205,
+     "finish_s": 175.092,
+     "state": "done",
+     "id": "95a8fb28-2b2e-4b96-bbed-873b2ab7efa2",
+     "submit_t": 156.205,
+     "post_s": 0.003
+    }
+   }
+  }
+ },
+ "api_checks": {
+  "post_ok": true,
+  "post_fields": true,
+  "adapter_before_ready": 409,
+  "status_wrong_token": 404,
+  "adapter_wrong_token": 404,
+  "status_no_token": 404,
+  "status_unknown_job": 404,
+  "post_bad_tier": 400,
+  "post_bad_examples": 400,
+  "stats": 200,
+  "status_fields": true,
+  "adapter_after_done": 200,
+  "adapter_files_ok": true,
+  "pass": true
+ },
+ "stats": {
+  "submitted": 187,
+  "queued": 0,
+  "running": 0,
+  "done": 187,
+  "failed": 0
+ }
+}

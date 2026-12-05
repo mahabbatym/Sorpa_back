@@ -1,0 +1,27 @@
+{
+  "selected": "2e94cbfeb4d95146c51a209b94025a21c055918f",
+  "official": {
+    "score": 1.3932,
+    "geo_mean_ratio": 1.3932,
+    "gates": {
+      "api": true,
+      "quality": true,
+      "isolation": true,
+      "all_four_scenarios": true
+    },
+    "ratios": {
+      "steady": 1.4036,
+      "burst": 1.7676,
+      "hetero": 1.1868,
+      "tiny": 1.2794
+    },
+    "pass_threshold": 1.2,
+    "passed": true,
+    "tiebreak_fast_p95": 6.11,
+    "contest_version": "2026-11-29"
+  },
+  "baseline_score": 1.2119,
+  "repository": "2e94cbfeb4d95146c51a209b94025a21c055918f",
+  "validated_source_sha256": "ca3367e2f8e9098297c8d6d11a9c7aefe011ebc73ee3cba3a3da5ea56f432ab1",
+  "attempt": "/kaggle/working/sorpa-runs/run1-optimized/recovery-04"
+}
