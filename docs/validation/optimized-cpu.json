@@ -1,0 +1,146 @@
+{
+  "benchmark": "notebooks/cpu_measure.py",
+  "source": "72c0995e00705edb85ddf5ca64fd7c3d4866873b",
+  "baseline_sha256": "bffa24fcbb22e1d0beec0057b729abc3bb548ca03c04502cfb3b98de45000739",
+  "optimized_sha256": "58b8089c994e9bf729d52869de57b11f44b2e99cf044e6e9c8d174a2e28b41f2",
+  "baseline": {
+    "host": "arm64",
+    "torch": "2.9.1",
+    "threads": 1,
+    "results": {
+      "variable": {
+        "input_tokens": 15424,
+        "padded_tokens": 23392,
+        "backward_calls": 64,
+        "optimizer_steps": 8,
+        "padding_fraction": 0.3406292749658003,
+        "median_s": 0.255737959058024,
+        "samples_s": [
+          0.2764600000809878,
+          0.255737959058024,
+          0.25462949997745454,
+          0.25573012500535697,
+          0.25586879090406
+        ]
+      },
+      "short_pair": {
+        "input_tokens": 2176,
+        "padded_tokens": 2256,
+        "backward_calls": 32,
+        "optimizer_steps": 8,
+        "padding_fraction": 0.03546099290780147,
+        "median_s": 0.058912791893817484,
+        "samples_s": [
+          0.058385125012136996,
+          0.059346582973375916,
+          0.05893579195253551,
+          0.05889312503859401,
+          0.058912791893817484
+        ]
+      }
+    }
+  },
+  "optimized": {
+    "host": "arm64",
+    "torch": "2.9.1",
+    "threads": 1,
+    "results": {
+      "variable": {
+        "input_tokens": 15424,
+        "padded_tokens": 19614,
+        "backward_calls": 17,
+        "optimizer_steps": 8,
+        "padding_fraction": 0.2136229224023657,
+        "median_s": 0.16084449994377792,
+        "samples_s": [
+          0.16299733403138816,
+          0.16062141698785126,
+          0.16084449994377792,
+          0.16196979105006903,
+          0.16062770795542747
+        ]
+      },
+      "short_pair": {
+        "input_tokens": 2176,
+        "padded_tokens": 2304,
+        "backward_calls": 4,
+        "optimizer_steps": 8,
+        "padding_fraction": 0.05555555555555558,
+        "median_s": 0.021820709109306335,
+        "samples_s": [
+          0.021999082993716,
+          0.022116333013400435,
+          0.021820709109306335,
+          0.021434332942590117,
+          0.021695333067327738
+        ]
+      }
+    }
+  },
+  "pytest": "95 passed in 10.14s",
+  "stand_api": {
+    "post_ok": true,
+    "post_fields": true,
+    "adapter_before_ready": 409,
+    "status_wrong_token": 404,
+    "adapter_wrong_token": 404,
+    "status_no_token": 404,
+    "status_unknown_job": 404,
+    "post_bad_tier": 400,
+    "post_bad_examples": 400,
+    "stats": 200,
+    "status_fields": true,
+    "adapter_after_done": 200,
+    "adapter_files_ok": true,
+    "pass": true
+  },
+  "cpu_parity": {
+    "device": "cpu",
+    "dtype": "float32",
+    "steps": 3,
+    "max_abs": {
+      "loss": 0.0,
+      "gradients": 7.450580596923828e-08,
+      "weights": 9.313225746154785e-09,
+      "logits": 2.9802322387695312e-08
+    }
+  },
+  "optimized_solo_control": {
+    "host": "arm64",
+    "torch": "2.9.1",
+    "threads": 1,
+    "results": {
+      "variable": {
+        "input_tokens": 15424,
+        "padded_tokens": 19614,
+        "backward_calls": 17,
+        "optimizer_steps": 8,
+        "padding_fraction": 0.2136229224023657,
+        "median_s": 0.16115800000261515,
+        "samples_s": [
+          0.16115800000261515,
+          0.15981937502510846,
+          0.16258083400316536,
+          0.16278100002091378,
+          0.16101016604807228
+        ]
+      },
+      "short_pair": {
+        "input_tokens": 2176,
+        "padded_tokens": 2212,
+        "backward_calls": 13,
+        "optimizer_steps": 8,
+        "padding_fraction": 0.016274864376130238,
+        "median_s": 0.034517499967478216,
+        "samples_s": [
+          0.034517499967478216,
+          0.034500124980695546,
+          0.035003165947273374,
+          0.03493666707072407,
+          0.03448491601739079
+        ]
+      }
+    }
+  },
+  "full_local_suite": "104 passed in 10.74s"
+}
