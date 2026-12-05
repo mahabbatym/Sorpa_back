@@ -7,8 +7,8 @@ from pathlib import Path
 from threading import Event, Lock, Thread
 from uuid import uuid4
 
-from engine.diagnostics import log_error
-from engine.export import publish_adapter
+from engine.diagnostics import log_error, trace
+from engine.export import check_archive, publish_adapter
 from engine.process_worker import ProcessWorker, RetryJob
 from engine.scheduler import Scheduler, TierScheduler, WorkItem
 from engine.worker import Worker, TrainingUnavailable
@@ -70,6 +70,7 @@ class JobRegistry:
                 raise NoTrainingCapacity
             self._scheduler.put(item)
             self._records[job_id] = record
+        trace(job_id, "queued")
         return Receipt(job_id=job_id, token=token, tier=spec.tier, deadline=deadline)
 
     def lookup(self, job_id: str, authorization: str) -> JobStatus | None:
@@ -116,9 +117,16 @@ class JobRegistry:
                     return
                 partner = None
                 if gpu and worker.supports_pairs and isinstance(self._scheduler, TierScheduler):
-                    partner = self._scheduler.partner(item)
+                    try:
+                        partner = self._scheduler.partner(item)
+                    except Exception as error:
+                        log_error("partner selection", error)
                 self._execute(item, worker, partner)
                 del item
+        except Exception as error:
+            log_error("dispatcher", error)
+            if not self._stop.is_set():
+                self._retire()
         finally:
             if gpu:
                 worker.disconnect()
@@ -146,9 +154,11 @@ class JobRegistry:
             raise ValueError("worker returned before the last optimizer step")
         destination = self.root / f"{item.id}.tar"
         if isinstance(adapter, Path):
+            check_archive(adapter)
             os.replace(adapter, destination)
         else:
             publish_adapter(adapter, destination)
+        trace(item.id, "published", archive_bytes=destination.stat().st_size, attempt=item.attempt)
         with self._lock:
             record = self._records[item.id]
             record.state = record.state.model_copy(update={"status": "done", "done_at": time.time()})
@@ -169,11 +179,13 @@ class JobRegistry:
                 try:
                     self._scheduler.put(replace(item, attempt=item.attempt + int(not error.split),
                                                 micro_limit=limit, solo=True))
+                    trace(item.id, "requeued", attempt=item.attempt)
                     return
                 except RuntimeError:
                     if not self._stop.is_set():
                         raise
             record.state = record.state.model_copy(update={"status": "failed", "done_at": time.time()})
+            trace(item.id, "failed", attempt=item.attempt)
 
     def _execute(self, first, worker, partner=None):
         items = (first, partner) if partner else (first,)
@@ -184,6 +196,8 @@ class JobRegistry:
         error = None
         try:
             for item in items:
+                trace(item.id, "dispatched", gpu=getattr(worker, "gpu", None), attempt=item.attempt,
+                      queue_wait_s=time.monotonic()-item.enqueued)
                 (self.root / item.id).mkdir()
             started = time.monotonic()
             if partner:
@@ -194,9 +208,11 @@ class JobRegistry:
                     self._progress(owner, value)
                 adapters = worker.train(items, progress)
                 for item in items:
+                    trace(item.id, "worker_completed", gpu=worker.gpu)
                     self._publish(item, adapters[item.id])
             else:
                 adapter = worker.train(first, lambda loss: self._progress(first.id, loss))
+                trace(first.id, "worker_completed", gpu=getattr(worker, "gpu", None))
                 self._publish(first, adapter)
                 if isinstance(worker, ProcessWorker) and isinstance(self._scheduler, TierScheduler):
                     self._scheduler.observe(worker.gpu, first, time.monotonic() - started)

@@ -23,14 +23,21 @@ class JobProfile:
     @contextmanager
     def measure(self, name, device):
         import torch
+        events = None
         if device.type == "cuda":
             torch.cuda.synchronize(device)
+            stream = torch.cuda.current_stream(device)
+            events = (torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True))
+            events[0].record(stream)
         start = perf_counter()
         try:
             yield
         finally:
-            if device.type == "cuda":
-                torch.cuda.synchronize(device)
+            if events:
+                events[1].record(stream)
+                events[1].synchronize()
+                key = name.removesuffix("_s") + "_stream_s"
+                self.timings[key] = self.timings.get(key, 0) + events[0].elapsed_time(events[1]) / 1000
             self.timings[name] = self.timings.get(name, 0) + perf_counter() - start
 
     def emit(self, event, **values):

@@ -29,8 +29,7 @@ def publish_adapter(adapter: Adapter, destination: Path) -> None:
 
 
 def export_trained(layers, lora, destination):
-    from tempfile import TemporaryDirectory
-    from safetensors.torch import save_file
+    from safetensors.torch import save
     from engine.model import MODEL_ID, REVISION
 
     config = dict(peft_type="LORA", task_type="CAUSAL_LM", inference_mode=True,
@@ -40,12 +39,17 @@ def export_trained(layers, lora, destination):
     for name, layer in layers.items():
         for key, tensor in (("A", layer.A), ("B", layer.B)):
             weights[f"base_model.model.{name}.lora_{key}.weight"] = tensor.detach().cpu().contiguous()
-    with TemporaryDirectory(dir=destination.parent) as work:
-        folder = Path(work)
-        (folder / "adapter_config.json").write_text(json.dumps(config), encoding="utf-8")
-        save_file(weights, str(folder / "adapter_model.safetensors"), metadata={"format": "pt"})
-        partial = folder / "export.tar"
-        with tarfile.open(partial, "w", format=tarfile.USTAR_FORMAT) as tar:
-            for filename in ("adapter_config.json", "adapter_model.safetensors"):
-                tar.add(folder / filename, arcname=filename)
-        partial.replace(destination)
+    # One CPU-owned snapshot per worker; only the final TAR consumes disk space.
+    serialized = save(weights, metadata={"format": "pt"})
+    publish_adapter(Adapter(config, serialized), destination)
+
+
+def check_archive(path):
+    size = path.stat().st_size
+    with tarfile.open(path, "r:") as archive:
+        members = archive.getmembers()
+        if (len(members) != 2 or {m.name for m in members} !=
+                {"adapter_config.json", "adapter_model.safetensors"} or
+                any(not m.isfile() or m.size <= 0 or m.offset_data + m.size > size for m in members)):
+            raise ValueError("invalid worker export")
+    return size

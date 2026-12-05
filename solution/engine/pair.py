@@ -65,6 +65,14 @@ def paired_backward(model, tok, left, right, optimizers, device, profile):
     return [loss.detach() for loss in losses]
 
 
+def pair_headroom(device):
+    free, _ = torch.cuda.mem_get_info(device)
+    stats = torch.cuda.memory_stats(device)
+    cached = stats["reserved_bytes.all.current"] - stats["allocated_bytes.all.current"]
+    # Split blocks may still be pinned by adjacent live allocations.
+    return free + max(0, cached - stats.get("inactive_split_bytes.all.current", 0))
+
+
 def train_pair(model, tok, items, root, report, profiles=None):
     device = next(model.parameters()).device
     profile = profiles[items[0].id] if profiles else None
@@ -82,8 +90,7 @@ def train_pair(model, tok, items, root, report, profiles=None):
             if size > 1024 or size * 8 > 9 * (padded_tokens(left) + padded_tokens(right)):
                 return False
     if device.type == "cuda":
-        available = (torch.cuda.mem_get_info(device)[0] + torch.cuda.memory_reserved(device)
-                     - torch.cuda.memory_allocated(device))
+        available = pair_headroom(device)
         if available < 8 * 2**30:
             return False
     fp16 = next(model.parameters()).dtype == torch.float16

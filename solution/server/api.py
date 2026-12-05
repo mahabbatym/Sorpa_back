@@ -6,6 +6,8 @@ from tempfile import TemporaryDirectory
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from engine.diagnostics import trace
+from starlette.background import BackgroundTask
 from fastapi.responses import FileResponse, JSONResponse
 
 from engine.process_worker import ProcessWorker
@@ -66,7 +68,8 @@ def create_app(worker: Worker | None = None, scheduler_factory: Callable[[], Sch
     def adapter(job_id: str, request: Request) -> FileResponse:
         if private_status(job_id, request).status != "done":
             raise HTTPException(409, "Adapter not ready")
-        return FileResponse(app.state.jobs.root / f"{job_id}.tar", media_type="application/x-tar")
+        return FileResponse(app.state.jobs.root / f"{job_id}.tar", media_type="application/x-tar",
+                            background=BackgroundTask(trace, job_id, "download_sent"))
 
     @app.get("/v1/stats")
     def stats() -> dict[str, int]:
