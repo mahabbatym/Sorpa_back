@@ -10,7 +10,7 @@ from uuid import uuid4
 from engine.diagnostics import log_error
 from engine.export import publish_adapter
 from engine.process_worker import ProcessWorker, RetryJob
-from engine.scheduler import Scheduler, WorkItem
+from engine.scheduler import Scheduler, TierScheduler, WorkItem
 from engine.worker import Worker, TrainingUnavailable
 from server.auth import authorized, digest, issue_token
 from server.schemas import JobRequest, JobStatus, Receipt
@@ -64,10 +64,11 @@ class JobRegistry:
         token = issue_token()
         deadline = time.time() + (60 if spec.tier == "fast" else 360)
         record = Record(digest(token), JobStatus(status="queued", done_steps=0, total_steps=spec.total_steps))
+        item = WorkItem(job_id, spec)
         with self._lock:
             if self._retired == len(self._workers):
                 raise NoTrainingCapacity
-            self._scheduler.put(WorkItem(job_id, spec))
+            self._scheduler.put(item)
             self._records[job_id] = record
         return Receipt(job_id=job_id, token=token, tier=spec.tier, deadline=deadline)
 
@@ -105,12 +106,18 @@ class JobRegistry:
                         self._stop.wait(1)
                         continue
                 try:
-                    item = self._scheduler.take(timeout=0.5) if gpu else self._scheduler.take()
+                    if gpu and isinstance(self._scheduler, TierScheduler):
+                        item = self._scheduler.take(timeout=0.5, gpu=worker.gpu)
+                    else:
+                        item = self._scheduler.take(timeout=0.5) if gpu else self._scheduler.take()
                 except TimeoutError:
                     continue
                 if item is None:
                     return
-                self._execute(item, worker)
+                partner = None
+                if gpu and worker.supports_pairs and isinstance(self._scheduler, TierScheduler):
+                    partner = self._scheduler.partner(item)
+                self._execute(item, worker, partner)
                 del item
         finally:
             if gpu:
@@ -126,50 +133,81 @@ class JobRegistry:
                     if record.state.status == "queued":
                         record.state = record.state.model_copy(update={"status": "failed", "done_at": time.time()})
 
-    def _execute(self, item: WorkItem, worker) -> None:
+    def _progress(self, job_id, loss):
+        with self._lock:
+            record = self._records[job_id]
+            state = record.state
+            if state.status != "running" or state.done_steps >= state.total_steps or not math.isfinite(loss):
+                raise ValueError("invalid optimizer step")
+            record.state = state.model_copy(update={"done_steps": state.done_steps + 1, "loss": loss})
+
+    def _publish(self, item, adapter):
+        if self._records[item.id].state.done_steps != item.spec.total_steps:
+            raise ValueError("worker returned before the last optimizer step")
+        destination = self.root / f"{item.id}.tar"
+        if isinstance(adapter, Path):
+            os.replace(adapter, destination)
+        else:
+            publish_adapter(adapter, destination)
         with self._lock:
             record = self._records[item.id]
-            record.state = record.state.model_copy(update={"status": "running", "done_steps": 0, "loss": None})
+            record.state = record.state.model_copy(update={"status": "done", "done_at": time.time()})
 
-        def report_step(loss: float) -> None:
-            with self._lock:
-                state = record.state
-                if state.status != "running" or state.done_steps >= state.total_steps or not math.isfinite(loss):
-                    raise ValueError("invalid optimizer step")
-                record.state = state.model_copy(update={"done_steps": state.done_steps + 1, "loss": loss})
-
-        staging = self.root / item.id
-        retry = False
-        limit = item.micro_limit or min(item.spec.train.batch_size, 2048 // item.spec.train.max_len)
-        status = "failed"
-        try:
-            staging.mkdir()
-            adapter = worker.train(item, report_step)
-            if record.state.done_steps != record.state.total_steps:
-                raise ValueError("worker returned before the last optimizer step")
-            destination = self.root / f"{item.id}.tar"
-            if isinstance(adapter, Path):
-                os.replace(adapter, destination)
-            else:
-                publish_adapter(adapter, destination)
-            status = "done"
-        except RetryJob as error:
-            log_error("retry training", error)
-            retry = True
-            if error.oom:
-                limit = 1 if item.attempt == 2 else max(1, limit // 2)
-        except Exception as error:
-            log_error("job", error)
-            retry = isinstance(worker, ProcessWorker)
-        finally:
-            shutil.rmtree(staging, ignore_errors=True)
+    def _retry_or_fail(self, item, error):
         with self._lock:
-            if retry and item.attempt < 3 and not self._stop.is_set():
+            record = self._records[item.id]
+            if record.state.status == "done":
+                return
+            if error and item.attempt < 3 and not self._stop.is_set():
+                limit = item.micro_limit
+                if error.oom:
+                    width = limit or min(item.spec.train.batch_size, 2048 // item.spec.train.max_len)
+                    limit = 1 if item.attempt == 2 else max(1, width // 2)
+                elif not error.split:
+                    limit = limit or min(item.spec.train.batch_size, 2048 // item.spec.train.max_len)
                 record.state = record.state.model_copy(update={"status": "queued", "done_steps": 0, "loss": None})
                 try:
-                    self._scheduler.put(replace(item, attempt=item.attempt + 1, micro_limit=limit))
+                    self._scheduler.put(replace(item, attempt=item.attempt + int(not error.split),
+                                                micro_limit=limit, solo=True))
                     return
                 except RuntimeError:
                     if not self._stop.is_set():
                         raise
-            record.state = record.state.model_copy(update={"status": status, "done_at": time.time()})
+            record.state = record.state.model_copy(update={"status": "failed", "done_at": time.time()})
+
+    def _execute(self, first, worker, partner=None):
+        items = (first, partner) if partner else (first,)
+        with self._lock:
+            for item in items:
+                record = self._records[item.id]
+                record.state = record.state.model_copy(update={"status": "running", "done_steps": 0, "loss": None})
+        error = None
+        try:
+            for item in items:
+                (self.root / item.id).mkdir()
+            started = time.monotonic()
+            if partner:
+                def progress(event):
+                    owner, value = event
+                    if owner not in (first.id, partner.id):
+                        raise ValueError("unknown adapter in worker event")
+                    self._progress(owner, value)
+                adapters = worker.train(items, progress)
+                for item in items:
+                    self._publish(item, adapters[item.id])
+            else:
+                adapter = worker.train(first, lambda loss: self._progress(first.id, loss))
+                self._publish(first, adapter)
+                if isinstance(worker, ProcessWorker) and isinstance(self._scheduler, TierScheduler):
+                    self._scheduler.observe(worker.gpu, first, time.monotonic() - started)
+        except RetryJob as failure:
+            if not failure.split:
+                log_error("retry training", failure)
+            error = failure
+        except Exception as failure:
+            log_error("job", failure)
+            error = RetryJob() if isinstance(worker, ProcessWorker) else None
+        finally:
+            for item in items:
+                shutil.rmtree(self.root / item.id, ignore_errors=True)
+                self._retry_or_fail(item, error)

@@ -124,3 +124,56 @@ def test_permanent_initialization_failure(monkeypatch, tmp_path, spec):
         assert client.get("/v1/stats").status_code == 503
         until(lambda: fetch(client, receipt).json()["status"] == "failed")
         assert client.post("/v1/jobs", json=spec).status_code == 503
+
+
+def simulated_pair_worker(conn, gpu, controls, root):
+    controls = Path(controls)
+    while not (controls/"start").exists():
+        time.sleep(.01)
+    conn.send(("ready", None))
+    while True:
+        message = conn.recv()
+        if isinstance(message, tuple):
+            mode = (controls/"mode").read_text()
+            if mode == "split":
+                conn.send(("split", None))
+                continue
+            if mode == "crash":
+                conn.send(("step", (message[0].id, 1.)))
+                os._exit(17)
+            jobs = message
+        else:
+            jobs = (message,)
+        for job in jobs:
+            for _ in range(job.spec.total_steps):
+                conn.send(("step", (job.id, .5) if isinstance(message, tuple) else .5))
+            publish_adapter(Adapter(dict(id=job.id, paired=isinstance(message, tuple),
+                                         attempt=job.attempt, solo=job.solo), b"fixture"),
+                            root/job.id/"trained.tar")
+        conn.send(("done", None))
+
+
+@pytest.mark.parametrize("mode", ["done", "split", "crash"])
+def test_pair_dispatch_publication_and_recovery(monkeypatch, tmp_path, spec, mode):
+    import io
+    import tarfile
+    class PairWorker(ProcessWorker):
+        supports_pairs = True
+    monkeypatch.setenv("SORPA_MODEL_PATH", str(tmp_path))
+    monkeypatch.setenv("SORPA_GPU_COUNT", "1")
+    monkeypatch.setattr(api, "ProcessWorker", lambda *args: PairWorker(*args, target=simulated_pair_worker))
+    (tmp_path/"mode").write_text(mode)
+    with TestClient(api.create_app()) as client:
+        receipts = [post(client, spec) for _ in range(3)]
+        (tmp_path/"start").touch()
+        configs = []
+        for receipt in receipts:
+            result = terminal(client, receipt)
+            assert result["status"] == "done" and result["done_steps"] == result["total_steps"]
+            with tarfile.open(fileobj=io.BytesIO(fetch(client, receipt, "/adapter").content)) as tar:
+                config = json.load(tar.extractfile("adapter_config.json"))
+                assert config["id"] == receipt["job_id"]
+                configs.append(config)
+        assert sum(c["paired"] for c in configs) == (2 if mode == "done" else 0)
+        assert sum(c["solo"] for c in configs) == (0 if mode == "done" else 2)
+        assert sum(c["attempt"] == 2 for c in configs) == (2 if mode == "crash" else 0)
